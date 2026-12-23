@@ -1,0 +1,27 @@
+{
+  "title": "Optimal Square-Root Refutations of Parallel Quantum Composition for Total Boolean Functions",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-24",
+  "language": "eng",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "<p>Consider the minimum product of the outer and inner quantum query depths over all fixed divisions of a batch of p queries. The true depth of a Boolean block composition lies between this minimum divided by a constant times &radic;p and a constant times the minimum. Both inequalities hold with promises and without any bound on arities or depths. Total Boolean functions of polynomial arity with bounded inner depth attain a ratio of order &radic;p.</p><p>Two outer functions of equal arity have identical integer depths at every width from 1 through p. After composition with the same inner function their depths differ by a factor of order &radic;p. The optimal worst-case multiplicative error of an estimate based on the two individual depth profiles is of order p<sup>1/4</sup>.</p><p>For inner OR on p bits the maximal gap has order p<sup>1/4</sup>. Ordinary binary addresses in the parity and pointer construction give a gap of order p<sup>1/4</sup>/&radic;(log(2p)). A monotone construction on dense tables gives a gap of order &radic;p/log p simultaneously for deterministic, randomized, exact quantum and bounded-error quantum queries, with at most p inner bits.</p><p>Joint query masks characterize composition depth. The fixed split is tight for linear inner speedup and for outer functions of linear sequential quantum query complexity. Computing the entire vector of independent Boolean answers with bounded joint error has the same order of parallel depth as computing their parity.</p>",
+  "keywords": [
+    "quantum query complexity",
+    "parallel algorithms",
+    "Boolean functions",
+    "composition theorems",
+    "adversary method"
+  ]
+}

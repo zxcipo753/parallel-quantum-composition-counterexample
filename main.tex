@@ -1,0 +1,3789 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.22in,textheight=9.02in,centering,
+  headheight=15pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172F4A}
+\definecolor{sea}{HTML}{006A68}
+\definecolor{sand}{HTML}{A2471E}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={Optimal Square-Root Refutations of Parallel Quantum Composition for Total Boolean Functions},
+  pdfauthor={Qian Peng and Peiwei Wu},pdfsubject={Quantum query complexity}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Parallel quantum composition}}
+\fancyhead[R]{\small Qian Peng and Peiwei Wu}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt,parsep=0pt}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setlength{\emergencystretch}{1.6em}
+\widowpenalty=10000
+\clubpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\PAR}{\mathsf{PARITY}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\adv}{\mathcal A}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\secref}[1]{Section~\ref{#1}}
+
+\title{\bfseries Optimal Square-Root Refutations of Parallel\\
+Quantum Composition for Total Boolean Functions}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Carolan, Gilani and Vempati asked whether minimizing the product of
+outer and inner quantum query depths over fixed divisions of a batch
+gives the depth of a block composition up to constants. We prove the
+upper bound for all Boolean functions, even with promises. The converse
+fails for total Boolean functions. At width $p$ the largest ratio of
+the fixed-split cost to the true depth is $\Theta(\sqrt p)$, without
+any restriction on arity or depth. Polynomial-size examples attain
+this order with bounded inner depth. Two outer functions
+of equal arity can have identical integer depths at every width through
+$p$ and differ by this factor after composition with the same inner
+function. The examples combine independent inputs with a path of dependent
+addresses. For inner OR on $p$ bits the largest gap has order $p^{1/4}$.
+We also give a monotone construction with gap of order $\sqrt p/\log p$
+simultaneously for deterministic, randomized, exact quantum and
+bounded-error quantum queries.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Suppose that each input bit of a function $f$ is itself the answer to a
+fresh instance of a function $g$. The optimal sequential quantum algorithm pays, up
+to constants, the product of the two query complexities \cite{Rei,LMRSS}. With $p$ queries
+available in one round, it can work on many instances of $g$ at once, or
+spend the entire round on one instance. Can it choose the division once
+at the outset?
+
+Let $Q_s(u)$ be the least number of rounds of at most $s$ simultaneous
+bit queries that suffice to compute $u$ with error at most $1/3$ on every
+input. Write $f\circ g$ for composition on disjoint blocks and put
+\begin{equation}\label{eq:ST}
+ S_p(f,g)=\min_{1\le q\le p}Q_q(f)\,Q_{\ceil{p/q}}(g),
+ \qquad T_p(f,g)=Q_p(f\circ g).
+\end{equation}
+The minimum is over integers. The parallel composition question of
+Carolan, Gilani and Vempati asks whether $T_p=\Theta(S_p)$ for Boolean
+functions. It appears under \emph{Parallel composition theorem} in the ITCS
+paper \cite[\S3, p.~31:12]{CGV} and in \S1.2 of its full text.
+We give a negative answer for total Boolean functions. Their Conjecture~7
+concerns deterministic simulation with polynomial overhead in both width
+and depth. Our results do not resolve that conjecture.
+
+The failure is one-sided. Theorem~\ref{th:upperall} gives
+$T_p\le C S_p$ even for promise problems, with no logarithmic loss.
+Throughout, functions in ratios are nonconstant, $\log$ has base two
+and $\ln$ denotes the natural logarithm.
+
+\subsection{Results and the source of the gap}
+
+\begin{theorem}[Fixed splits and exact profiles]\label{th:main}
+For all nonconstant total Boolean $f,g$ and all positive integers $p$,
+\begin{equation}\label{eq:main}
+ \frac{S_p(f,g)}{C\sqrt p}\le T_p(f,g)\le C S_p(f,g)
+\end{equation}
+for an absolute constant $C$. For every integer $p\ge 2^{30}$ there are
+total Boolean functions $F,J,F_-,F_+$ of polynomial arity in $p$ with
+the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $J$ takes at most $61$ deterministic width-$p$ rounds, and $S_p(F,J)/T_p(F,J)=\Theta(\sqrt p)$.
+\item $F_-$ and $F_+$ have the same arity, and
+$Q_q(F_-)=Q_q(F_+)$ as integers for every $1\le q\le p$. Nevertheless,
+\[
+ T_p(F_-,J)=\Theta(\sqrt p\log p),\qquad
+ T_p(F_+,J)=\Theta(p\log p).
+\]
+\end{enumerate}
+\end{theorem}
+
+The largest possible gain over a fixed split thus has order $\sqrt p$.
+For $r=\ceil{\sqrt p}$ we prove the stronger lower bound
+$T_p\ge c Q_r(f)Q_r(g)/\sqrt p$ by controlling the simultaneous effects
+of one batch on many inner blocks.
+
+\paragraph{Scope of the comparisons.}
+A profile estimate uses only $p$ and the integer depths of $f$ and $g$
+at widths $1,\ldots,p$ with fixed error threshold $1/3$. Part (ii)
+makes no claim at larger widths or other thresholds. The common arity
+counts the second selector and one path's inputs, all dummy variables
+for $F_-$. Even given both arities and $J$ itself, an estimate must
+take the same value for two depths a factor $\Theta(\sqrt p)$ apart.
+Its error on one is at least the square root of their ratio.
+By \eqref{eq:main}, $S_p/p^{1/4}$ attains the optimal worst-case
+multiplicative error $\Theta(p^{1/4})$.
+The separate dense-table construction has at most $p$ inner bits and
+gives a ratio $\Theta(\sqrt p/\log p)$ simultaneously for deterministic,
+randomized, exact quantum and bounded-error quantum queries.
+
+To see how the two stages arise, let the outer function be the XOR of
+parity on $N$ bits and the answer at the end of a path of $H$ successive
+addresses. At width $q$, parity costs about $N/(2q)$ rounds, while the
+path can require $H$ rounds even when $q=p$. With $\OR_p$ inside, a
+split paying for both restrictions costs at least a constant times
+$\max\{N/q,H\}\sqrt q$. Increasing $q$ helps the first term and hurts
+the second. In the composition, the algorithm can finish the parity
+blocks before devoting all $p$ queries to each successive step of the
+path. The change in allocation can be scheduled in advance.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth]
+\node[ink,font=\small\bfseries] at (5.12,2.30) {Independent blocks};
+\node[ink,font=\small\bfseries] at (10.52,2.30) {Dependent steps};
+\foreach \y/\lab in {1.57/Fixed split,0.42/Two stages}{
+ \node[anchor=west,ink,font=\small\bfseries] at (0,\y) {\lab};
+ \draw[->,ink,thick] (7.36,\y)--(8.28,\y);
+}
+\foreach \start/\col in {3.00/sea,8.40/sand}{
+ \foreach \k in {0,...,3}{
+  \draw[draw=\col,fill=\col!10,rounded corners=1.4pt]
+  (\start+1.075*\k,1.28) rectangle ++(1.01,.58);
+  \foreach \j in {0,1}
+   \fill[\col] (\start+.28+1.075*\k+.45*\j,1.57) circle(2.3pt);
+ }
+}
+\foreach \k in {0,...,7}{
+ \draw[draw=sea,fill=sea!10,rounded corners=1.4pt]
+ (3+.5375*\k,.13) rectangle ++(.4725,.58);
+ \fill[sea] (3.23625+.5375*\k,.42) circle(2.3pt);
+}
+\draw[draw=sand,fill=sand!10,rounded corners=1.4pt]
+ (8.4,.13) rectangle ++(4.235,.58);
+\foreach \k in {0,...,7}
+ \fill[sand] (8.68+.525*\k,.42) circle(2.3pt);
+\end{tikzpicture}
+\caption{Eight query slots, shown as dots. Each box reserves slots for
+one inner instance. The upper schedule uses four groups of two throughout.
+The lower one runs eight narrow computations, then uses a full batch for
+one inner call at a time. Each diagram represents an allocation within a batch.}
+\label{fig:schedule}
+\end{figure}
+
+There are two obstacles to making this argument sharp. First, computing
+all the parity inputs with high joint success by separate amplification
+can introduce an extra logarithm. Second, a path over a small table may
+allow many useful speculative queries. We address the first by searching
+for errors across several blocks together. For the second we give two
+different constructions. One lets a wide algorithm check a proposed path
+at a terminal record. The other uses dense tables and tracks the Fourier
+degree already spent on future layers.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.27}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Outer function & Inner function & $S_p$ & $T_p$ & $S_p/T_p$\\
+\midrule
+Binary path and parity & $\OR_p$ & $p^{3/4}$ & $\sqrt{pL}$ & $p^{1/4}/\sqrt L$\\
+Walsh path and parity & $\OR_p$ & $p^{3/4}L$ & $\sqrt p\,L$ & $p^{1/4}$\\
+Binary path and parity & Dense tables $G$ & $p$ & $\sqrt p\,L$ & $\sqrt p/L$\\
+Walsh path and parity & Verified path $J$ & $pL$ & $\sqrt p\,L$ & $\sqrt p$\\
+\bottomrule
+\end{tabular}
+\caption{Orders of growth, with $L=\log(2p)$ in this table only.
+The binary construction uses $p$ parity bits. The Walsh construction
+uses $\Theta(pL)$ parity bits and a path longer by a factor of order $L$.
+The row for $G$ holds also for deterministic, randomized and exact
+quantum queries.}\label{tab:gaps}
+\end{table}
+
+\subsection{Relation to earlier work}
+The polynomial and hybrid methods give the two restrictions behind the
+short counterexample \cite{BBCMW,BBBV,FGGS}. Parallel search already
+exhibits a square-root dependence on the width \cite{Zalka,JMW}.
+The question here is how to combine different width dependences within
+one computation. Jeffery, Magniez and de Wolf \cite[Theorem~2 in the preprint]{JMW} characterized
+parallel depth by a general adversary bound with a difference mask for
+each batch. This uses the sequential adversary theory of
+H{\o}yer, Lee and \v{S}palek \cite{HLS}, Reichardt \cite{Rei}, and
+Lee, Mittal, Reichardt, \v{S}palek and Szegedy \cite{LMRSS}.
+A batch answer is a string. The sequential composition rule for Boolean
+intermediate values cannot simply treat that string as a Boolean value.
+We retain the individual masks, derive the bounds needed here from first
+principles, and identify a case of linear inner speedup in which the
+fixed split is tight.
+
+Carolan, Gilani and Vempati also prove restricted classical composition
+results \cite[full text, Appendix~A]{CGV}. In particular their Theorem~66
+assumes deterministic sequential complexity of order the inner arity.
+Our dense-table function has much smaller sequential complexity.
+The verified path construction is related to the use of an address to
+locate a certificate in cheat sheet functions \cite{ABK,CGV}. Here a
+single linear map selects a record. Its high-degree characters hide the
+address from any computation that has used too few queries. Walsh
+decoding \cite{BV} is followed by explicit verification, so that malformed
+rows remain in the domain.
+
+Our lower bound for coded addresses adapts the multiplicative
+adversary \cite{Spalek,LR} to uneven batches. For binary addresses
+we prove an aggregate lower bound along the dependent path, accounting
+for the factor $\sqrt{\log p}$ in the first row of Table~\ref{tab:gaps}.
+The matching algorithm uses small-error search \cite{BCWZ}.
+Higuchi's search theorem already gives the one-row upper bound
+\cite[Theorem~4]{Higuchi}. We give a shorter proof in this regime
+using his interference probe \cite[Lemma~15]{Higuchi}.
+
+\paragraph{Guide to the proofs.}
+Sections~\ref{sec:basic}--\ref{sec:profiles} suffice for the sharp
+examples and the profile obstruction in Theorem~\ref{th:main}.
+For the upper bound in \eqref{eq:main}, start with the adversary
+formulation in \secref{sec:general} and the centered probe in
+Lemma~\ref{lem:phaseprobe}, then see \secref{sec:upperall}, which
+also proves the parallel direct sum. For the unrestricted lower bound,
+\secref{sec:all} combines the lift of \secref{sec:general} with the
+phase and localization arguments developed for OR in \secref{sec:orall}.
+The remaining sections can be read separately from these two proofs.
+Sections~\ref{sec:dense}--\ref{sec:small} treat dense tables,
+\secref{sec:or} sharpens the binary example, and \secref{sec:monotone}
+gives monotone examples and product bounds. The second path certificate
+in \secref{sec:cert} uses nested prefix projections $E_j$ and their
+mutually orthogonal increments $D_j$. Appendix~\ref{sec:checks}
+describes the finite checks.
+
+\section{An elementary counterexample at every width}\label{sec:basic}
+We first prove the failure of the proposed formula without any general
+composition theorem. The gap obtained by the algorithm in this section
+already diverges. A more careful analysis of the very same functions
+gives the first row of Table~\ref{tab:gaps}.
+
+\subsection{Queries, restrictions and comparison states}
+A query is the unitary $\ket{i,z}\mapsto\ket{i,z\oplus x_i}$, with
+$x_0=0$ at a dummy index. The $s$ registers in a round undergo a tensor
+product of these unitaries and may be entangled with each other and with
+the workspace. All input-independent operations are free. In particular
+a controlled query can route an inactive index to zero while retaining
+the original index. A computation with measurements can be purified by
+replacing operators $K_a$ with the isometry
+$v\mapsto\sum_a\ket a K_a v$ and retaining the records. We keep random
+coins and discarded workspace, control later operations on the records
+and pad terminated branches. Thus lower bounds for pure states and fixed
+round budgets apply to all the algorithms considered here.
+
+Substituting an input bit, its complement, or a constant for each variable
+costs at most one query per original slot. Reversibly compute the new
+index, route constants to the dummy, insert known flips and undo the
+index calculation. This works with repeated variables. In particular,
+such projections and restrictions cannot increase depth.
+
+For two unit vectors $v,w$, the difference in probabilities of any
+event is at most
+$\sqrt{1-|\ip vw|^2}\le\norm{v-w}$. Indeed the difference of their
+rank-one projectors has trace zero and nonzero eigenvalues, if any,
+$\pm\sqrt{1-|\ip vw|^2}$, as follows by taking the trace of its square.
+If two query layers agree outside a set $E$ of index tuples, the norm
+of their difference on $v$ is at most $2\norm{\Pi_E v}$, where $\Pi_E$
+selects those tuples. The difference vanishes on the complement and
+has norm at most two.
+
+We repeatedly compare a true computation with one that uses a different
+oracle in each round. If $v_i$ is the \emph{comparison} state just before
+round $i$ and $E_i$ contains the differing tuples, the expected distance
+between final states after $R$ rounds is bounded by
+\begin{equation}\label{eq:hybrid}
+ 2\sum_{i=1}^R \sqrt{\E\norm{\Pi_{E_i} v_i}^2}.
+\end{equation}
+For each fixed instance insert the true oracle applied to $v_i$ between
+the two post-query vectors. Unitarity propagates the old distance with
+coefficient one. Sum the new terms and use Cauchy--Schwarz. The expectation
+may include all random choices of both input and comparison oracle.
+
+\begin{lemma}[Parity and search]\label{lem:basics}
+For positive $m,q$ and $1\le r\le p$,
+\[
+ Q_q(\PAR_m)=\ceil{m/(2q)},\qquad
+ Q_r(\OR_p)\ge \tfrac16\sqrt{p/r}.
+\]
+The parity upper bound is exact, with zero error.
+\end{lemma}
+\begin{proof}
+Each bit-query matrix entry has degree at most one in the bits. Amplitudes
+after $R$ rounds have degree at most $qR$, and the expected output sign
+has degree at most $2qR$ after multilinearization. Its correlation with
+$\prod_{i=1}^m(1-2x_i)$ on uniform inputs is at least $1/3$. Every monomial
+omitting a bit has zero correlation, giving $2qR\ge m$. For the upper
+bound, query a uniform superposition of two indices with answer qubit
+$\ket-=(\ket0-\ket1)/\sqrt2$. The relative phase gives the pair XOR by
+a measurement in the sum and difference basis. Pair a last single bit
+with the dummy, then take $q$ pairs per round.
+
+For search compare the zero input with a single one at uniform position
+$i$, using the zero-input comparison state. Each tuple touches at most
+$r$ possible positions, so \eqref{eq:hybrid} bounds the mean distance by
+$2R\sqrt{r/p}$. The acceptance probability must change by at least
+$1/3$ for each $i$.
+\end{proof}
+
+\subsection{Paths on independent tables}
+For $M=2^b$ and height $h$, take $h-1$ tables with $M$ rows of $b$
+bits and a final table with $M$ one-bit rows. The address set is
+$\F^b$, with any fixed ordering. Starting at $a_0=0$, let $a_i$ be
+row $a_{i-1}$ of table $i$ and return the final bit at $a_{h-1}$.
+Write $C_h$ for this function, with $b$ specified at each use.
+For $h=1$ only row zero of the final table is needed.
+
+\begin{lemma}[Hidden rows]\label{lem:path}
+If $2(h-1)\sqrt{q/M}<1/6$, then $Q_q(C_h)\ge h$.
+The same bound holds for any fixed encoding of each successor, provided
+the planted rows below are valid and encode the stated path.
+\end{lemma}
+\begin{proof}
+Draw $a_1,\ldots,a_{h-1}$ independently and uniformly and draw an
+independent fair bit $z$. Plant the indicated successors at their
+predecessors, and $z$ at the final address. Use a fixed background on
+all other rows, say zero. The path returns $z$ even when a planted row
+agrees with the background.
+
+On call $i$ the comparison oracle uses the first $i$ true layers and the
+background thereafter. Immediately before the call its state depends only
+on $a_1,\ldots,a_{i-1}$, by induction on the calls. Condition on this
+prefix. Each slot of a fixed tuple that names a layer $j>i$ specifies
+one candidate for $a_{j-1}$, uniform relative to the comparison state.
+Summing over slots and averaging with the squared tuple amplitudes gives
+$\E\norm{\Pi_{E_i}v_i}^2\le q/M$. There is no multiplicity for the number
+of future layers. For $R<h$, \eqref{eq:hybrid} is less than $1/6$, and
+the final comparison state is independent of $z$. Hence the true average
+success is less than $2/3$.
+\end{proof}
+
+
+Set, for every integer $p\ge1$,
+\begin{equation}\label{eq:binary}
+ h=\ceil{\sqrt p},\quad b_0=\ceil{\log(256ph^2)},\quad M=2^{b_0},
+ \qquad f=\PAR_p\oplus C_h .
+\end{equation}
+The operands have disjoint variables. Fixing either one to zero and
+using the two lemmas, then computing the two operands in turn, gives
+\begin{equation}\label{eq:ordinary}
+ \max\{\ceil{p/(2q)},h\}\le Q_q(f)
+ \le \ceil{p/(2q)}+(h-1)\ceil{b_0/q}+1
+ \quad(1\le q\le p).
+\end{equation}
+Indeed $2(h-1)\sqrt{p/M}<1/6$. The arity is
+$p+(h-1)Mb_0+M$, polynomial in $p$.
+
+\subsection{A verified search trial}
+We use the rotation underlying Grover search \cite{Grover,BBHT}. Suppose
+a string of length $n$ has weight $l$. Choose $j$ uniformly in
+$\{0,\ldots,m-1\}$, perform $j$ iterations starting at the uniform state,
+measure a position and check it. The phase on marked positions takes one
+XOR query with answer $\ket-$, so the trial costs at most $m$ queries.
+For $0<l<n$ set $\sin^2\theta=l/n$, $0<\theta<\pi/2$. In the normalized
+marked and unmarked directions the start is
+$(\sin\theta,\cos\theta)$. Negating the first coordinate and reflecting
+about the start sends $(\sin v,\cos v)$ to
+$(\sin(v+2\theta),\cos(v+2\theta))$. Thus success has probability
+\begin{equation}\label{eq:trial}
+ \frac1m\sum_{j=0}^{m-1}\sin^2((2j+1)\theta)
+ =\frac12-\frac{\sin(4m\theta)}{4m\sin(2\theta)}.
+\end{equation}
+To sum the cosines, multiply each $\cos((4j+2)\theta)$ by
+$2\sin(2\theta)$ and telescope the sines. For $m=\ceil{\sqrt n}$ the
+probability is at least $1/4$, since $m\sin(2\theta)\ge
+2\sqrt{(n-1)/n}\ge1$ when $n\ge2$. At weights $0,n$ the success
+probabilities are $0,1$ respectively, also for $n=1$.
+
+Partitioning $p$ bits into $\ceil{p/r}$ groups of at most $r$ bits gives
+a phase for the OR of a selected group in two width-$r$ rounds. Read
+the group, apply the phase and undo the read. Verification takes one
+round. A constant number of trials on groups and Lemma~\ref{lem:basics}
+therefore give $Q_r(\OR_p)=\Theta(\sqrt{p/r})$ for $1\le r\le p$.
+
+\begin{theorem}[Elementary disproof]\label{th:basic}
+For \eqref{eq:binary} and $g=\OR_p$, put
+$A=\ceil{\log_{4/3}(3p)}$. Then
+\begin{align}
+ S_p(f,g)&\ge\sqrt{ph}/12,\qquad S_p(f,g)=\Theta(p^{3/4}),\label{eq:Sbasic}\\
+ T_p(f,g)&\le D_0:=\ceil{\sqrt p}\,A+(h-1)b_0+1.\label{eq:Tbasic}
+\end{align}
+In particular $S_p/T_p=\Omega(p^{1/4}/\log(2p))$.
+\end{theorem}
+\begin{proof}
+Write $r=\ceil{p/q}\le2p/q$. For each split, the product is at least
+\[
+ \max\{p/(2q),h\}\,\frac{\sqrt q}{6\sqrt2}
+ \ \ge\ \frac{\sqrt{ph}}{12}
+\]
+by the geometric mean. Conversely $q=h$ costs $O(h\sqrt h)$ by
+\eqref{eq:ordinary}, since $b_0=O(h)$.
+
+For the composition, run one search at a time on each of the $p$ parity
+blocks, with all $p$ searches in parallel. Use $A$ fresh trials per block
+with $m=\ceil{\sqrt p}$. Verification prevents false positives. The
+probability of any wrong answer is at most $p(3/4)^A\le1/3$.
+Read each of the $(h-1)b_0+1$ needed path bits exactly, by spending
+one full round on all $p$ bits of its OR. These are classical results
+kept for subsequent use. No reverse computation is required. This costs
+$D_0$ rounds and $pD_0$ slots including padding.
+\end{proof}
+
+A divergent ratio is a statement about the family as $p$ grows. There
+is no assertion of a strict inequality at every small width. If $p=h^2$
+and $M=p^3$ is a power of two, the same proof works for large $p$ with
+$b_0=3\log p$, because the comparison distance is then at most
+$2(h-1)/p$. We return to both parameter choices in \secref{sec:or}.
+
+\section{Composition bounds from joint query masks}\label{sec:general}
+The elementary example changes the width allocation. To bound the
+largest possible gain we need a lower bound that applies to every
+allocation, including coherent superpositions of allocations. We first
+prove the parallel adversary characterization in a normalization that
+will also be used for predicting addresses.
+
+\subsection{A batch adversary and its vector formulation}
+For a Boolean function $u$ on $n$ bits let $\mathcal I_s$ consist of
+all subsets of $[n]=\{1,\ldots,n\}$ of size at most $s$. Define
+$\Delta_I(x,y)=\id[x_I\ne y_I]$, with coordinates read in increasing
+order. Use $\odot$ for the entrywise product and operator norm for
+matrices. Write
+\begin{equation}\label{eq:adv}
+ \adv_s(u)=\max\big\{\norm A:\ A=A^{\mathsf T}\text{ real},\
+ A_{xy}=0\ \text{if }u(x)=u(y),\
+ \norm{A\odot\Delta_I}\le1\ (I\in\mathcal I_s)\big\}.
+\end{equation}
+Singleton constraints bound every allowed entry, giving compactness.
+A single opposite-output pair shows $\adv_s(u)\ge1$ for nonconstant
+$u$. All statements with both costs zero are immediate for constants.
+
+\begin{lemma}[Vector formulation]\label{lem:dual}
+The value in \eqref{eq:adv} is the minimum $D$ for real vectors $v_{x,I}$
+satisfying
+\begin{equation}\label{eq:dual}
+ \sum_I\norm{v_{x,I}}^2\le D,\qquad
+ \sum_I\Delta_I(x,y)\ip{v_{x,I}}{v_{y,I}}=1
+ \quad\text{if }u(x)=0,\ u(y)=1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $X_I$ be their positive semidefinite Gram matrices. Write $L(X)$
+for the rectangular array on opposite outputs on the left of the
+second equation, and $d(X)$ for the vector of diagonal sums in the
+first. Consider the cone of pairs $(L(X),d(X)+s')$ with $X_I\succeq0$
+and $s'\ge0$ componentwise. It is closed. Indeed bounded diagonal sums
+bound every entry by positivity of the two-by-two principal minors, so
+any converging sequence of pairs has a subsequence with converging
+witnesses. A feasible $D$ exists by assigning each opposite pair to a
+distinguishing singleton, putting a one in the corresponding two
+symmetric entries, and adding sufficiently large diagonals. Thus the
+minimum is attained.
+
+For $D$ below this minimum, the point $(\id,D\id)$, with all-ones
+arrays of the indicated shapes, is outside the cone. Its nearest point
+in the cone exists by closedness in finite dimension. The vector from
+the exterior point to the nearest point defines a linear functional
+nonnegative on the cone and negative at the exterior point. Indeed,
+differentiate squared distance along each segment from the nearest
+point and use both zero and twice that point as endpoints. Write the
+functional as $(Y,z)\mapsto d^{\mathsf T}z-2\sum_{xy}W_{xy}Y_{xy}$.
+Then $d\ge0$, $2\sum W_{xy}>D\sum_x d_x$, and testing rank-one
+$X_I$ gives
+\begin{equation}\label{eq:dualblock}
+ \begin{pmatrix}
+ \diag(d_0)&-W\odot\Delta_I\\
+ -(W\odot\Delta_I)^{\mathsf T}&\diag(d_1)
+ \end{pmatrix}\succeq0 .
+\end{equation}
+Here $d_a$ restricts $d$ to output $a$, and the mask is restricted to
+the cross block. A zero $d_x$ forces its row or column in $W$ to vanish
+by singleton masks. Hence $d$ is nonzero and we may normalize its sum
+to one. Conversely \eqref{eq:dualblock} with this normalization gives
+$2\sum W_{xy}\le D$ for every feasible $D$, by applying the functional
+to the Gram matrices and slack. This proves equality of the minimum
+and the supremum of $2\sum W_{xy}$.
+
+On the positive support of $d$ set $U_{xy}=W_{xy}/\sqrt{d_xd_y}$,
+extending by zero. Dividing out the diagonal factors in
+\eqref{eq:dualblock} gives $\norm{U\odot\Delta_I}\le1$, by minimizing
+the quadratic form over its first vector. Thus $U$ is a feasible cross
+block in \eqref{eq:adv}, and $2\sum W_{xy}\le
+2\norm U\norm{\sqrt{d_0}}\norm{\sqrt{d_1}}\le\norm U$.
+Conversely, given a feasible $U$, choose unit left and right singular
+vectors for its largest singular value. Flip row and column signs so
+these vectors are nonnegative, preserving every constraint. Take
+$d_0,d_1$ equal to half their coordinatewise squares and set
+$W_{xy}=U_{xy}\sqrt{d_xd_y}$ with the new signs. This realizes $\norm U$.
+A symmetric matrix with only the blocks $U,U^{\mathsf T}$ off the
+diagonal has norm $\norm U$, proving the lemma.
+\end{proof}
+
+
+\begin{theorem}[Parallel adversary characterization {\cite{JMW}}]\label{th:adv}
+With $c_0=(1-2\sqrt2/3)/2$ one has
+\[
+ c_0\adv_s(u)\le Q_s(u)\le32\adv_s(u).
+\]
+\end{theorem}
+\begin{proof}
+For the lower bound choose a feasible $A$ and a real unit eigenvector
+$v$ for eigenvalue $\norm A$. Such a sign of the eigenvalue is available
+because conjugating by the output sign negates $A$. Introduce an input
+register initially in state $\sum_x v_x\ket x$. Use it only to control
+the oracle. The expectation of $A\otimes I$ starts at $\norm A$ and
+is unchanged by workspace operations. Conditioned on a tuple and the
+Hadamard basis labels of its answers, an XOR batch acts by a diagonal
+sign $Z$ on the input register, depending only on $x_I$ for some
+$|I|\le s$. Hence
+\[
+ A-ZAZ=A\odot\Delta_I-Z(A\odot\Delta_I)Z
+\]
+has norm at most two. The controls are orthogonal, so the expectation
+changes by at most two per round. At termination separate the correct
+and incorrect output components using the input and output registers.
+Each diagonal term is zero since $A$ connects only opposite outputs and
+leaves the answer record unchanged. Two correct records for opposite
+outputs differ, as do two incorrect records because the output is binary. If the mean error is $e\le1/3$, the
+cross terms total at most $2\norm A\sqrt{e(1-e)}\le(2\sqrt2/3)\norm A$.
+This proves the lower bound.
+
+For the converse use Lemma~\ref{lem:dual} with $D=\adv_s(u)\ge1$.
+We describe the two reflections explicitly. In an output space indexed
+by the zero-inputs put $\tau=\sum_{u(x)=0}\ket x$. For each $I$ use
+a separate space with orthonormal basis consisting of a star and all
+possible tuple answers. Put $b_a=\ket *+\ket a$ and $c_a=\ket *-\ket a$,
+so $\ip{b_a}{c_{a'}}=\id[a\ne a']$. Define a map $K$ into the output
+space by
+\[
+ K^*\ket x=\bigoplus_I b_{x_I}\otimes v_{x,I}\quad (u(x)=0).
+\]
+On input $z$ make available in each summand the line spanned by $c_{z_I}$
+tensored with the whole vector space for $v_{z,I}$. For $u(y)=1$ the
+available vector $w_y=\bigoplus_I c_{y_I}\otimes v_{y,I}$ satisfies
+$Kw_y=\tau$ by \eqref{eq:dual}. On each zero-input $x$, $K^*\ket x$
+is orthogonal to the available space. Both witness norms squared are
+at most $2D$.
+
+Add an always available orthogonal unit vector $\ket o$ to the domain and
+extend $K$ to $K'$ by $K'\ket o=\tau/\alpha$, $\alpha=\sqrt{18D}$.
+Let $P$ project onto $\ker K'$ and $Q$ onto the extended available
+space. For $U=(2Q-I)(2P-I)$ the right reflection is free. The other
+takes two rounds, also under control, by loading $z_I$, reflecting about
+the indicated subspace and erasing the tuple. Take $m=\ceil{16D}$.
+Start at $\ket o$, prepare a uniform clock on $0,\ldots,m-1$, apply
+$U^j$ controlled on clock value $j$, then accept on projection onto the
+uniform clock. Applying $U$ once for each threshold $j\ge k$, $1\le
+k<m$, costs $2(m-1)$ rounds. The acceptance probability is
+\[
+ \left\|\frac1m\sum_{j=0}^{m-1}U^j\ket o\right\|^2 .
+\]
+On a one-input $y$, $\ket o-w_y/\alpha$ is fixed by both reflections.
+Its normalized squared overlap with $\ket o$ is at least $9/10$ and is
+preserved in the average. On a zero-input $x$, put $v=\alpha(K')^*\ket x$.
+Then $Pv=0$, $Qv=\ket o$, so $(I-U)v=2\ket o$. The sum telescopes and
+its average has norm at most $\norm v/m\le\sqrt{1+36D^2}/m$.
+The squared bound is below $1/3$ and $2(m-1)\le32D$.
+\end{proof}
+
+\subsection{The masks of a block composition}
+Let $x=(x^1,\ldots,x^n)$ be the raw input and write
+$\bar x=(g(x^1),\ldots,g(x^n))$. We use $\id$ for the all-ones
+matrix whenever the shape is clear.
+
+\begin{corollary}[Joint masks]\label{cor:joint}
+Maximize $\norm A$ over real symmetric matrices on raw inputs supported
+on $f(\bar x)\ne f(\bar y)$ and satisfying
+\begin{equation}\label{eq:joint}
+ \left\|A\odot\left(\id-\bigotimes_{i=1}^n
+             (\id-\Delta_{I_i})\right)\right\|\le1
+ \qquad\left(\sum_i |I_i|\le p\right).
+\end{equation}
+The optimum characterizes $T_p$ within the constants of
+Theorem~\ref{th:adv}.
+\end{corollary}
+\begin{proof}
+A tuple agrees on two raw inputs precisely when it agrees in every
+block. Its equality mask is the tensor product in \eqref{eq:joint}.
+Every indicated family of sets can be queried in one batch. This is
+exactly \eqref{eq:adv} on the composed function.
+\end{proof}
+
+The characterization is the parallel adversary applied to block inputs.
+It keeps the geometry of each joint query and can be exponentially
+large. We next derive estimates involving only scalar costs.
+
+\begin{lemma}[Sequential lower bound and restrictions]\label{lem:lower}
+For nonconstant total Boolean $f,g$,
+\begin{equation}\label{eq:lower}
+ T_p(f,g)\ge\max\{Q_p(f),Q_p(g),c\,Q_1(f)Q_1(g)/p\},
+ \qquad c=c_0/32^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose preimages of zero and one under $g$. Substituting the appropriate
+preimage for each bit realizes $f$ by the projections of
+\secref{sec:basic}. A nonconstant total $f$ changes on some cube edge,
+as is seen by walking between two inputs of distinct values. Fixing all
+other coordinates realizes $g$ up to complementation.
+
+For the product bound, take an optimal width-one adversary $A$ for $f$
+and divide an optimal width-one adversary for $g$ by $\adv_1(g)$ to
+obtain $B$ of norm one. Write $C_{aa}=I$ on the fiber $g^{-1}(a)$ and
+$C_{ab}=B_{ab}$ for opposite-output blocks. Define a matrix on fibers
+of the answer vectors $z,z'$ by
+\begin{equation}\label{eq:lift}
+ K_{z,z'}=A_{z,z'}\bigotimes_{i=1}^n C_{z_i z'_i}.
+\end{equation}
+The two-by-two block matrix $C$ is positive semidefinite since
+$\norm{B_{01}}\le1$. Factoring its square root by block columns gives
+isometries $V_a$ with $V_a^*V_b=C_{ab}$. Thus $K$ is a compression of
+$A\otimes I$ by the map on fiber $z$ sending $\xi$ to
+$\ket z\otimes(\bigotimes_i V_{z_i})\xi$. This upper norm bound holds for
+any off-diagonal contractions and their transposes, even different ones
+in different factors. For the reverse bound let $u_0,u_1$ be a matched
+unit singular pair of $B_{01}$ for singular value one. Then $C_{ab}u_b=u_a$,
+so the span of the fiber vectors $\bigotimes_i u_{z_i}$ carries $A$.
+Hence $\norm K=\norm A$.
+
+Filtering by a raw bit in block $i$ annihilates the identity factors in
+that block and leaves cross factors of norm at most $1/\adv_1(g)$.
+After multiplying those cross factors by $\adv_1(g)$, use the compression
+bound with outer matrix $A\odot\Delta_{\{i\}}$. Therefore
+$\adv_1(g)K$ is feasible for the composition, proving
+$\adv_1(f\circ g)\ge\adv_1(f)\adv_1(g)$. Serializing every batch gives
+$pT_p\ge Q_1(f\circ g)$. Theorem~\ref{th:adv} finishes the proof.
+\end{proof}
+
+The two endpoint splits already give the sharp order in
+Theorem~\ref{th:main} when either parallel depth is bounded. Indeed
+\begin{equation}\label{eq:ceiling}
+ \frac{S_p(f,g)}{T_p(f,g)}
+ \le C\sqrt{p\min\{Q_p(f),Q_p(g)\}}.
+\end{equation}
+\begin{proof}[Proof of \eqref{eq:ceiling}]
+Multiply the endpoint bounds to obtain
+$S_p^2\le Q_1(f)Q_1(g)Q_p(f)Q_p(g)$. By \eqref{eq:lower} the first
+two factors have product at most $pT_p/c$, and the larger of the
+other two is at most $T_p$. This gives \eqref{eq:ceiling} with
+$C=c^{-1/2}$.
+\end{proof}
+
+In particular, the exponent is at most $1/2$ if either parallel cost is
+bounded, and at most $1/2+o(1)$ if either is $p^{o(1)}$. Every inner
+function on at most $p$ bits fits in one round. Dividing the two
+endpoint estimates separately by the product bound in \eqref{eq:lower}
+also yields
+\begin{equation}\label{eq:speed}
+ \frac{S_p}{T_p}\le \frac p c
+ \min\left\{\frac{Q_p(f)}{Q_1(f)},\frac{Q_p(g)}{Q_1(g)}\right\}
+ \le p/c .
+\end{equation}
+Thus speedup $\Omega(\sqrt p)$ in either factor suffices for the
+square-root ceiling, with no restriction on the other factor. For
+\eqref{eq:binary}, \eqref{eq:ordinary} gives $Q_1(f)=\Theta(p)$ and
+$Q_p(f)=\Theta(\sqrt p)$. Its largest possible gap over all inner
+functions has exponent $1/2$, by \eqref{eq:speed} and
+Theorem~\ref{th:simul}.
+
+\subsection{Simulating a split without amplifying over outer rounds}
+Independent approximation of each outer call would appear to cost a
+logarithm in the number of calls. We use the vector formulation to
+replace one tuple difference at a time. The following derivation uses
+the factorization principle for state conversion \cite{LMRSS}.
+It already gives the sharp bound at $q=1$. The proof for all $q$
+without any logarithm is deferred to \secref{sec:upperall}.
+
+\begin{theorem}[Upper simulation]\label{th:upper}
+For $1\le q\le p$ and $r=\ceil{p/q}$,
+\begin{equation}\label{eq:upper}
+ T_p(f,g)=O\big(Q_q(f)Q_r(g)\log(2q)\big).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Fix an outer set $I$ of size at most $q$. Compute its vector of inner
+answers with joint error $\eta\le1/128$ by odd independent repetitions
+and majority in each block. With $a$ repetitions and $X$ errors, the
+probability of a wrong majority is at most
+$2^{-a/2}\E 2^X\le(2\sqrt2/3)^a$. A union bound permits
+$a=O(\log(2q))$. Each batch of width $qr\le p+q$ uses at most two
+width-$p$ rounds. Copy the vector to fresh registers and reverse the
+purified computation. The number $L$ of raw rounds, including the
+reverse calls, is $O(Q_r(g)\log(2q))$.
+
+Let $s_x$ denote the resulting unit vector and $e_x$ the ideal vector
+with answer $\bar x_I$ and blank workspace. Their inner product is the
+success probability, by taking the copying operation between the forward
+state and itself with the desired answer projected out. Thus
+$\norm{s_x-e_x}\le\sqrt{2\eta}$. Put $H_{xy}=\ip{s_x}{s_y}$,
+$E_{xy}=\ip{e_x}{e_y}$ and $D=H-E$.
+
+Call a factorization $M_{xy}=\ip{a_x}{b_y}$ of cost $d$ if both vector
+norms are at most $\sqrt d$. Rescaling balances the two maxima, so their
+product suffices for $d$. Direct sums add costs and tensor products
+multiply costs for entrywise products. Subtracting one argument at a time
+gives cost at most $2\sqrt{2\eta}\le1/4$ for $D$, and $\id-E$ has cost
+at most two. Entry by entry,
+\begin{equation}\label{eq:inverse}
+ \id-E=(\id-H)\odot(\id-E)\odot\sum_{a\ge0}D^{\odot a}.
+\end{equation}
+Here $D^{\odot0}=\id$. On equal ideal answers both sides vanish,
+and on unequal answers $D_{xy}=H_{xy}$, giving the geometric identity.
+The last two factors together have cost at most $2/(1-1/4)$.
+The convergent direct sum can be restricted to the span of the finitely
+many vectors used.
+
+
+To handle $\id-H$, decompose each pre-query state by controls $\gamma$
+consisting of the tuple and Hadamard answer labels. Let $a_{x,\gamma}$
+be the remaining vectors, $\chi_\gamma(x)$ the signs applied, and
+$K_\gamma$ the set of queried raw indices. The decrease of its Gram
+matrix in one call is
+\[
+ \sum_\gamma \Delta_{K_\gamma}(x,y)
+ (1-\chi_\gamma(x)\chi_\gamma(y))\ip{a_{x,\gamma}}{a_{y,\gamma}}.
+\]
+The mask can be inserted since the parenthesis vanishes on agreeing
+tuples. The parenthesis factors via $(1,\chi_\gamma(x))$ and
+$(1,-\chi_\gamma(y))$. Each side thus has total squared norm at most
+two, since $\sum_\gamma\norm{a_{x,\gamma}}^2=1$. Telescope over the
+$L$ rounds and take direct sums over controls and times with equal
+masks. This gives $\id-H$ as a sum of raw masks times inner products,
+with total squared norm at most $2L$ on either side for each input.
+Tensoring with the factors from \eqref{eq:inverse} gives the same
+representation of $\id-E=\Delta_I(\bar x,\bar y)$ at cost $O(L)$,
+valid on all pairs.
+
+Finally tensor these left and right vectors with the outer vectors
+$v_{\bar x,I}$ and $v_{\bar y,I}$ in \eqref{eq:dual}, and take direct
+sums over $I$ for each raw mask. Use left vectors on zero-inputs and
+right vectors on one-inputs. The cross equations now hold for the
+composition, with squared budget $O(L\adv_q(f))$. Complex vectors may
+be replaced by their real and imaginary parts in direct sum, taking
+the real part of each inner product. The equations have real right
+sides. Apply Theorem~\ref{th:adv} to conclude.
+\end{proof}
+
+\begin{corollary}[Linear inner speedup]\label{cor:linear}
+If $Q_p(g)=O(Q_1(g)/p)$ then
+\[
+ T_p(f,g)=\Theta(S_p(f,g))=\Theta(Q_1(f)Q_1(g)/p).
+\]
+\end{corollary}
+\begin{proof}
+For $T_p$ use \eqref{eq:lower} and \eqref{eq:upper} with $q=1$. The
+same split upper bounds $S_p$. For its lower bound, serialization gives
+$Q_q(f)Q_r(g)\ge Q_1(f)Q_1(g)/(qr)$ and $qr\le2p$.
+\end{proof}
+In particular the case $p=1$ recovers sequential Boolean composition.
+
+\section{A sharp square-root separation}\label{sec:sharp}
+To attain the ceiling, we want a path of height about $\sqrt p$ that
+can be followed cheaply even with one query at a time. Reading a binary
+address bit by bit would add a logarithm at every step. We encode each
+address so that a tentative successor can be learned at constant cost,
+then verify the entire proposed path by one search. The inner function
+will have an additional way to locate its last record by reading a
+separate string.
+
+\subsection{Two codes with different roles}
+We use a binary linear map to spread information over many inputs and
+a Walsh encoding to read an address. All linear operations below are
+over $\F$ and $|v|$ denotes Hamming weight.
+
+\begin{lemma}[Linear map]\label{lem:matrix}
+For integers $a\ge1$ and $k\ge16a$ there is an $a\times k$ binary
+matrix $B$ with $|B^{\mathsf T}v|\ge k/4$ for every nonzero $v\in\F^a$.
+\end{lemma}
+\begin{proof}
+For independent uniform entries and fixed $v\ne0$, the weight $Z$ is a
+sum of $k$ independent fair bits. Hence
+$\Pr(Z<k/4)\le3^{k/4}\E 3^{-Z}=(3^{1/4}\cdot 2/3)^k$.
+The union bound is less than one, since $2\cdot3^4\cdot 2^{16}<3^{16}$.
+\end{proof}
+Whenever such a map is needed, fix the first one in lexicographic order
+passing this finite condition. This specifies the functions without
+input-dependent advice. No running-time guarantee for finding the maps
+is needed in the query model.
+
+For the rest of this section set
+\begin{equation}\label{eq:sharp}
+ p\ge2^{30},\quad d=\ceil{\log\sqrt p},\quad
+ h=2^d,\quad t=4d,\qquad \sqrt p\le h<2\sqrt p.
+\end{equation}
+The word for $a\in\F^d$ is $(a\cdot u)_{u\in\F^d}$. On a valid word
+one phase query with uniform index, followed by the Walsh transform
+with entries $h^{-1/2}(-1)^{u\cdot a'}$, gives amplitude
+$h^{-1}\sum_u(-1)^{(a+a')\cdot u}=\id[a=a']$ at $a'$. The equality
+follows by pairing terms in any coordinate on which the labels differ.
+An address of $jd$ bits uses $j$ such words concatenated.
+
+\begin{definition}[Validated path]\label{def:validated}
+The function $P_{H,j}$ has $H-1$ pointer layers and one terminal bit
+layer, each with $h^j$ rows. A pointer row has $jh$ bits. Start at zero.
+If a visited pointer row is not the exact encoding of an address,
+return zero. Otherwise follow the indicated successors and return the
+addressed terminal bit.
+\end{definition}
+
+\begin{lemma}\label{lem:validated}
+For any fixed positive error bound below $1/2$, the serial cost of
+$P_{H,j}$ is $O(jH+\sqrt{jHh})$. If $h^j\ge256pH^2$, then
+$Q_q(P_{H,j})\ge H$ for $1\le q\le p$.
+\end{lemma}
+\begin{proof}
+Decode each tentative successor by $j$ queries and measurements.
+Read the proposed final bit. Search the $(H-1)jh$ visited coordinates
+for any discrepancy with the proposed encodings. Each comparison uses
+one raw bit, with at most two queries for a clean phase. A constant
+number of trials from \eqref{eq:trial} suffices. An empty list requires
+no test. Every valid path decodes exactly. If all comparisons pass, the
+proposed path is the unique valid one, so a zero-input with proposed
+terminal bit one necessarily has a discrepancy. This proves the upper
+bound even for arbitrary malformed words. The lower bound follows from
+Lemma~\ref{lem:path} on planted valid paths.
+\end{proof}
+
+
+\subsection{An inner function with two ways to find the record}
+Let $b=12d$, $m=16b=192d$ and $n=m\floor{p/m}$. Since $d\ge15$,
+$m\le h$ (check $d=15$ and double $h$ at each step), and $p/2\le n\le p$.
+Split a separate string $x$ of $n$ bits into $m$ equal groups. Let
+$s(x)$ be the vector of their parities and fix a $b\times m$ matrix $B$
+from Lemma~\ref{lem:matrix}. The address
+\[
+                    a_*(x)=Bs(x)\in\F^b
+\]
+is uniform for uniform $x$. Indeed each of its nonconstant characters
+$(-1)^{v\cdot a_*(x)}$ is the parity sign on at least $n/4$ coordinates.
+Its expectation is zero, and expanding an equality indicator in
+characters gives uniformity.
+
+Use $h-1$ pointer layers as in $P_{h,12}$. In place of a bit at each
+terminal address $a$ store a record with one bit, a list
+$u_1,\ldots,u_{h-1}$ of $b$-bit addresses and a string $y$ of length $n$.
+The value of $J$ is one precisely when the record at $a=a_*(x)$ passes
+all three tests below.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Its bit is one and $u_{h-1}=a$.
+\item With $u_0=0$, row $u_{i-1}$ of layer $i$ is exactly the Walsh
+encoding of $u_i$ for $1\le i<h$.
+\item Within each group $y_i=y_{i-1}\oplus x_i$, taking the predecessor
+to be zero at a group start. The vector of group-end values of $y$
+has image $a$ under $B$.
+\end{enumerate}
+These tests make sense at \emph{any} record. The last forces its
+address to be $a_*(x)$, and the second forces the unique valid path.
+This is what allows verification at a record located without reading
+all of $x$. The definition covers every input. Its arity is
+\[
+ n+h^{12}\big(12h(h-1)+1+(h-1)b+n\big)=O(p^7).
+\]
+
+\begin{theorem}[Width profile of the verified path]\label{th:J}
+For every $1\le r\le p$,
+\begin{equation}\label{eq:J}
+ \min\{h,n/(8r)\}\le Q_r(J)
+ \le C\min\{h,\ceil{p/r}\}
+\end{equation}
+for an absolute constant $C$. At width $p$ there is a deterministic
+$61$-round evaluation and a clean
+exact XOR oracle using at most $122$ rounds.
+\end{theorem}
+\begin{proof}
+\emph{Wide evaluation.}
+Read $x$, then its indicated record, then all pointer rows specified by
+the list. The three sizes are at most $p$, $1+(h-1)b+n\le3h^2$ and
+$12h(h-1)$, respectively. Since $h^2<4p$, at most $1+12+48=61$
+rounds suffice at width $p$, and at most $61\ceil{p/r}$ at width $r$.
+To implement a query on a superposition of block indices, perform all
+computations reversibly with the block index retained, XOR the result
+into the answer and run backwards. This explains the factor two.
+
+\emph{Narrow evaluation.}
+Decode a tentative path in $12(h-1)$ queries, obtaining a proposed
+terminal address $a$. Read the $m$ group ends in its record and test the
+image under $B$. With these values and all tentative addresses retained,
+make an array of violation predicates. Check the record bit, compare
+each list bit to the tentative list, compare all visited pointer bits
+to the proposed encodings, and check the $n$ recurrences. Include a
+known flag for any failed endpoint or image check. The array length
+is bounded by
+\[
+ 1+(h-1)b+n+12h(h-1)+1\le P:=16h^2 .
+\]
+Pad with zeros. Each predicate uses at most three raw bits, so a phase
+on this array costs at most six queries including erasure. On a one-input
+the path is exact and all tests pass. On a zero-input every possible
+tentative path has a violation, by the consistency of any passing record.
+Applying \eqref{eq:trial} a constant number of times gives $O(h)$
+queries.
+
+\emph{Hiding the terminal address.}
+Choose uniform $x$, and independently choose $h-2$ uniform successors
+$a_1,\ldots,a_{h-2}$. Set $a_{h-1}=a_*(x)$. Plant their encodings at
+the predecessors, and plant at $a_{h-1}$ the true list and running
+parities with an independent fair terminal bit. All other rows and
+records are zero. The function equals the fair bit. The comparison oracle
+always exposes $x$ and on round $i$ exposes the true layers through $i$,
+counting the terminal records as layer $h$.
+
+Suppose $R<h$ and $2Rr<n/4$. Before call $i\le R$, condition on the
+successors through $i-1$. Every pointer layer used so far is then fixed.
+In particular the pointer encoding $a_*(x)$ has not yet been exposed.
+Each comparison amplitude has degree at most $(i-1)r$ in $x$ and each
+tuple probability $w(x)$ has degree at most $2(i-1)r$. For every fixed
+terminal address $a$,
+\begin{align*}
+ \E_x w(x)\id[a_*(x)=a]
+ &=2^{-b}\sum_{v\in\F^b}(-1)^{v\cdot a}
+                  \E_x w(x)(-1)^{v\cdot a_*(x)}\\
+ &=h^{-12}\E_x w(x).
+\end{align*}
+Every nonconstant term vanishes because a monomial of $w$ misses a bit
+of the parity. This controls the averaged squared mass even though the
+state itself may depend on $x$. The locations of hidden nonterminal
+rows are independent uniform addresses relative to this comparison.
+Sum over tuples and use the union bound over $r$ slots in
+\eqref{eq:hybrid}. The distance is at most
+$2R\sqrt{r/h^{12}}<1/6$ since $144h^2p<h^{12}$. The comparison never
+accesses the terminal bit, contradicting success. This proves the lower
+bound.
+\end{proof}
+
+\subsection{Joint verification of many blocks}
+A parity error can arise from a single missed violation. Repeating a
+separate search to high confidence on every block would cost too much.
+Instead, one serial computation, called a lane, processes $t$ blocks.
+After a short randomized phase, a descending sequence of exact searches
+finishes all remaining groups at once.
+
+\begin{lemma}[Search by groups]\label{lem:lane}
+Given $t$ groups of at most $P$ bits, a serial quantum algorithm
+identifies all groups containing a one using $O(t\sqrt P)$ phase or
+verification calls. The probability that its entire list is incorrect
+is at most $e^{-3t}$. A group is reported only after verifying a mark.
+\end{lemma}
+\begin{proof}
+Pad to $N_0=tP$ entries and mask a reported group by known zeros for
+subsequent calls. First perform $64t$ fresh trials. Each trial, with
+equal probabilities, either samples a uniform position or uses
+\eqref{eq:trial} with $m=\ceil{\sqrt P}$. Verify every proposed index.
+Whenever at least $t$ ones remain, conditional success is at least
+$1/8$. For weight above $N_0/2$ this follows from the sampling branch.
+For weight between $t$ and $N_0/2$, $\sin(2\theta)\ge\sqrt{2/P}$
+and the search branch suffices.
+
+For analysis count an artificial success at each trial starting with
+fewer than $t$ ones. If $S$ is the resulting success count, the
+conditional expectation of $2^{-X}$ for each success indicator $X$ is
+at most $15/16$. Iteration gives
+\[
+ \Pr(S<t)\le 2^t\E 2^{-S}\le2^t(15/16)^{64t}
+ \le (2e^{-4})^t< e^{-3t}.
+\]
+If at least $t$ ones remain at the end there were no artificial successes,
+and $t$ successes would have deleted all groups. Thus the displayed
+bound controls this event. The first part uses at most $64t\ceil{\sqrt P}$
+calls.
+
+For the second part we detail the exact search at a guessed weight $j$
+\cite{BHMT}. Put
+\begin{equation}\label{eq:exact}
+ a_j=\left\lceil\frac\pi4\sqrt{N_0/j}\right\rceil,\qquad
+ \lambda_j=\frac{N_0}{j}\sin^2\!\left(\frac{\pi}{4a_j+2}\right)\le1,
+\end{equation}
+where $\sin v\le v$ gives the inequality. Adjoin a flag with known
+probability $\lambda_j$ of being set, and mark only flagged ones.
+Reflect about this enlarged starting state, which costs no query.
+At weight exactly $j$, the starting angle is $\pi/(4a_j+2)$, so after
+$a_j$ iterations the angle is $\pi/2$. The measured position is then
+marked with certainty. Verify it even when the guess could be wrong.
+
+Use these searches for $j=t,t-1,\ldots,1$ in order. If the count
+before a step is at most $j$, it is at most $j-1$ afterwards, since
+equality forces discovery and deleting a group cannot increase the
+count. This proves the claim on the good event from the first part.
+Using $\sum_{j=1}^t j^{-1/2}\le2\sqrt t$ by integration gives at most
+$(\pi/2)t\sqrt P+2t$ calls in the second part.
+\end{proof}
+
+For $t$ copies of $J$, first decode and read group ends in every copy,
+at cost $t(12(h-1)+m)$. Conditional on all tentative measurements,
+the arrays have the promised interpretation on every input. Use
+Lemma~\ref{lem:lane} with $P=16h^2$, charging at most six queries per
+call. Thus a lane obtains all $t$ answers in $O(th)$ queries with
+joint failure at most $e^{-3t}$. For $t$ copies of $\OR_p$ the raw
+strings themselves are the groups, so the same bound holds.
+
+
+\subsection{The sharp examples}
+Set $H=th$ and
+\begin{equation}\label{eq:F}
+             F=\PAR_{tp}\oplus P_{H,12}.
+\end{equation}
+The condition $h^{12}\ge256pH^2$ follows from $p\le h^2$, $t\le h$
+and $h\ge2^{15}$. Lemmas~\ref{lem:basics} and~\ref{lem:validated},
+applied to restrictions and then to the separate computations, give
+\begin{equation}\label{eq:profileF}
+ \max\{\ceil{tp/(2q)},H\}\le Q_q(F)
+ =\Theta(\max\{tp/q,H\})\qquad(1\le q\le p).
+\end{equation}
+The upper bound runs the validated path serially, since $H\ge h$.
+
+\begin{theorem}[Sharp gap and its OR counterpart]\label{th:sharp}
+For \eqref{eq:sharp} and \eqref{eq:F},
+\begin{align}
+ S_p(F,J)&\ge tp/64,\qquad S_p(F,J)=\Theta(tp),&
+ T_p(F,J)&=\Theta(H),\label{eq:sharpJ}\\
+ S_p(F,\OR_p)&=\Theta(\sqrt{tpH}),&
+ T_p(F,\OR_p)&=\Theta(H).\label{eq:sharpOR}
+\end{align}
+The resulting gaps have orders $\sqrt p$ and $p^{1/4}$, respectively.
+\end{theorem}
+\begin{proof}
+For $r=\ceil{p/q}$, \eqref{eq:J} gives $Q_r(J)\ge\min\{h,q/32\}$,
+since $n\ge p/2$ and $r\le2p/q$. For $q\le32h$ multiply $q/32$
+by $tp/(2q)$. For $q>32h$ use $hH=th^2\ge tp$. The endpoint $q=1$
+costs $O(tp)$ by the deterministic wide algorithm. For $\OR_p$,
+the inner cost is $\Theta(\sqrt q)$. The geometric mean of the two
+terms in \eqref{eq:profileF} gives the lower bound after multiplying
+by $\sqrt q$, and $q=\ceil{p/h}$ attains it within a constant factor.
+
+In either composition run $p$ lanes in parallel on the parity inputs.
+They take $O(th)$ rounds with joint failure at most $pe^{-3t}$.
+In fact
+\begin{equation}\label{eq:laneprob}
+ 4096p e^{-3t}\le4096p\,16^{-t}<1/12
+\end{equation}
+since $e^3>16$, $16^t=h^{16}$ and $p\le h^2$. For the path use
+Lemma~\ref{lem:validated} with twelve independent trials, for failure at
+most $(3/4)^{12}<1/12$. Replace each bit call by the clean width-$p$
+oracle for $J$, or by two rounds for $\OR_p$ to read and erase a block.
+The serial path costs $O(H)$ rounds including the reverse queries.
+The two error probabilities sum to less than $1/3$.
+Finally $T_p\ge Q_p(F)\ge H$ by restriction. Since $p/h=\Theta(\sqrt p)$,
+division gives the stated ratios.
+\end{proof}
+
+This proves part (i) of Theorem~\ref{th:main}. The Walsh example for
+$\OR_p$ changes both the encoding and the numbers of parity inputs and
+layers. To index this family by every $p\ge1$, use
+$d=\max\{1,\ceil{\log\sqrt p}\}$ in the definition of $F$ below the
+threshold. The functions remain nonconstant and finite, so absolute
+constants in the order bounds can cover those finitely many widths.
+
+\begin{proposition}[An OR upper bound for these profiles]\label{prop:or}
+Suppose $H\le N\le pH$ and $Q_q(u)=\Theta(\max\{N/q,H\})$ uniformly for
+$1\le q\le p$. Then $S_p(u,\OR_p)/T_p(u,\OR_p)=O(p^{1/4})$.
+\end{proposition}
+\begin{proof}
+The split $q=\ceil{N/H}$ costs $O(\sqrt{NH})$, while
+\eqref{eq:lower} gives $T_p=\Omega(\max\{H,N/\sqrt p\})$.
+The maximum is at least the geometric mean of these two quantities.
+\end{proof}
+
+\section{How a coded path forces a width allocation}\label{sec:forced}
+The next construction uses a different rule for an address. Instead
+of checking that a row is a codeword, we apply a linear map to all its
+bits. A query algorithm trying to skip ahead has to predict this linear
+image. It could give almost the whole batch to a few blocks and very
+little to the others. A lower bound that assumes an equal division
+would therefore miss precisely the issue at stake.
+
+\subsection{A prediction estimate for unequal batches}
+Let $u$ be a nonconstant total Boolean function. For $t$ independent
+copies, width $p$, and $r=\ceil{p/t}$, put $D=\adv_r(u)$. Divide an
+optimal adversary by $D$ to get $B$ of norm one with unit eigenvector
+$v$ at eigenvalue one. Use the distribution $\Pr(x)=|v_x|^2$ on each
+copy, retaining the signs of $v$ in the input register. The output sign
+matrix $Z=\diag((-1)^{u(x)})$ satisfies $ZBZ=-B$. Hence $Zv$ belongs
+to the negative eigenspace at $-1$, so $\ip v{Zv}=0$ and the output
+is fair.
+
+\begin{lemma}[Predicting parities]\label{lem:predict}
+After $a$ width-$p$ rounds with these inputs, the absolute correlation
+of any predicted sign with the parity sign of $m$ specified outputs
+is at most
+\begin{equation}\label{eq:parpred}
+                  \exp(4at/D)\,3^{-m/2}.
+\end{equation}
+The predictor may have arbitrary independent side information.
+\end{lemma}
+\begin{proof}
+Put $\Lambda=2I-B$. Then $I\preceq\Lambda\preceq3I$ and
+$\Lambda v=v$. For a query sign $P$ on $s$ positions in one copy,
+factor it into $\ceil{s/r}$ signs on at most $r$ positions each.
+Conjugation by one such sign changes $B$ in norm by at most $2/D$ by
+the mask argument in Theorem~\ref{th:adv}. Telescoping conjugations
+and using $\Lambda\succeq I$ gives
+\[
+ P\Lambda P\preceq \Lambda+(2\ceil{s/r}/D)I
+ \preceq(1+2\ceil{s/r}/D)\Lambda .
+\]
+On fixed tuple and answer-basis controls let the widths be $s_i$.
+Then $\sum_i\ceil{s_i/r}\le p/r+t\le2t$. Tensor the inequalities
+(positivity is preserved under tensor product) and use $1+x\le e^x$.
+The resulting bound by $e^{4t/D}\Lambda^{\otimes t}$ for the conjugated
+observable holds on every orthogonal control space. Workspace operations
+commute with this input observable. Its initial expectation is one,
+so its final expectation is at most $e^{4at/D}$.
+
+The sign $Z$ interchanges the $\lambda$ and $-\lambda$ eigenspaces of
+$B$. Thus
+\[
+ \norm{\Lambda^{-1/2}Z\Lambda^{-1/2}}
+ \le\max_{|\lambda|\le1}\big((2-\lambda)(2+\lambda)\big)^{-1/2}
+ =1/\sqrt3 .
+\]
+For an unselected copy use $\norm{\Lambda^{-1}}\le1$. A predicted sign
+is represented by a workspace contraction, also for a randomized
+measurement. If $L=\Lambda^{\otimes t}$ and $Z_M$ is the product sign
+on the selected copies, the correlation on the final state $\psi$
+is $\ip{\psi}{(Z_M\otimes A)\psi}$ for such a contraction $A$.
+Insert $L^{1/2}$ on both sides of
+$L^{-1/2}Z_ML^{-1/2}$. The absolute value is bounded by $3^{-m/2}$
+times the expectation of $L$, proving \eqref{eq:parpred}. Independent
+ancillary systems may be included in the workspace throughout.
+\end{proof}
+
+Take $\ell\ge1$, $t\ge16\ell$, and an $\ell\times t$ matrix $C$ from
+Lemma~\ref{lem:matrix}. A guess $\widehat y$ of
+$y=C(u_1,\ldots,u_t)^{\mathsf T}$ satisfies
+\begin{equation}\label{eq:guess}
+ \Pr(\widehat y=y)\le 2^{-\ell}+e^{-t/10}
+                  \qquad (a\le D/128).
+\end{equation}
+Indeed the equality indicator is $2^{-\ell}\sum_{z\in\F^\ell}
+(-1)^{z\cdot(\widehat y+y)}$. Each nonzero term uses a parity of at
+least $t/4$ outputs. By \eqref{eq:parpred} its expectation is at most
+$\exp(t/32-t\ln(3)/8)<e^{-t/10}$. For instance
+$\ln 3=2\int_0^{1/2}(1-x^2)^{-1}\,\mathrm dx>
+1+1/12$ by retaining $1+x^2$ in the integrand. A proposed address
+in a slot of an entangled query tuple is a valid guess in this argument.
+
+
+\subsection{A succession of prediction problems}
+Define $R_{h,t,\ell}$ by a path with $2^\ell$ possible rows in each
+layer. It starts at zero. The first $h-1$ addressed rows are $t$-bit
+strings, and the successor of a row $z$ is $Cz$. The terminal row
+holds one bit. All strings are legal. Here $h$ and $t$ are free parameters,
+independent of \eqref{eq:sharp}. In an attempted shortcut, even a
+single slot addressing the next row constitutes a prediction of its
+whole $\ell$-bit address. We can therefore charge time in windows of
+successive calls, one window per pointer layer.
+
+\begin{samepage}
+\begin{theorem}[Forced split]\label{th:forced}
+Let $u$ be nonconstant and Boolean. For $h\ge2$ and $t\ge16\ell$ set
+$r=\ceil{p/t}$, $D=\adv_r(u)$ and $w=1+\floor{D/128}$. If
+\begin{equation}\label{eq:window}
+ 2(h-1)w\sqrt{p(2^{-\ell}+e^{-t/10})}<1/6 ,
+\end{equation}
+then
+\begin{equation}\label{eq:forced}
+ Q_p(R_{h,t,\ell}\circ u)>(h-1)w=\Omega(hQ_r(u)).
+\end{equation}
+For $t\le p$ the cost is $O(hQ_r(u)\log(2ht))$.
+If an exact width-$r$ algorithm for $u$ costs $O(Q_r(u))$, the
+logarithm in this upper bound can be omitted.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+Choose a known preimage of zero as background for every inner block.
+At the addressed row of each pointer layer plant a fresh independent
+product sample of the $t$ copies used in Lemma~\ref{lem:predict}.
+Its outputs determine the next address. The address is uniform since
+the outputs are independent fair bits and $C$ has full row rank.
+Use a preimage of a fresh fair bit at the addressed terminal row.
+The input can equivalently be generated by sampling all row contents
+first, then placing them recursively.
+
+Divide $(h-1)w$ calls into $h-1$ consecutive windows of length $w$.
+Pad any shorter algorithm. The comparison oracle in window $j$ exposes
+the true layers through $j$ and uses background elsewhere. Conditional
+on earlier layers, the location of the fresh row in layer $j$ is fixed.
+Before each call of this window at most $w-1\le D/128$ batches have
+accessed that row, and none did earlier. Given the prefix, all other
+data in the comparison calls are fixed. One such batch can be simulated
+by a batch on the $t$ copies with reversible routing to dummy indices
+for known values.
+
+For a particular slot let $A$ be the event that the slot names layer
+$j+1$ in the computational basis. The probability of $A$ and a correct
+address, plus $2^{-\ell}\Pr(A^{\mathrm c})$, is at most the right side
+of \eqref{eq:guess}. This is the predictor that guesses uniformly on
+$A^{\mathrm c}$. In more distant layers the exceptional address is
+uniform and independent of the comparison state because it is determined
+by still unexposed fresh outputs. Their total contribution is covered
+by $2^{-\ell}\Pr(A^{\mathrm c})$. This is an estimate of squared tuple
+mass, with no measurement performed in the comparison run.
+
+A union bound over slots followed by \eqref{eq:hybrid} gives exactly
+the left side of \eqref{eq:window}. The terminal bit is absent from the
+comparison, proving the strict lower bound. Moreover $w>D/128$ and
+$D\ge Q_r(u)/32$ by Theorem~\ref{th:adv}.
+
+For the upper bound compute each successive row by $t$ parallel inner
+algorithms and compute the terminal bit once. Each batch splits into
+at most two since $tr\le p+t\le2p$. Taking a majority as in
+Theorem~\ref{th:upper} with $O(\log(2ht))$ repetitions makes the
+conditional failure per block at most $1/(3ht)$ given a correct prefix.
+The union bound suffices. An exact algorithm needs no repetition.
+\end{proof}
+
+
+\section{Identical integer profiles and different compositions}\label{sec:profiles}
+We now use a selector to conceal a costly path from \emph{every} entry of
+the outer profile. The selector itself has to be read. Even one extra
+round could spoil an integer equality at a width that divides the
+parity cost exactly.
+
+\subsection{A selector with no rounding loss}
+Take two paths $U,V$ on disjoint variables and two selector bits $s,z$.
+On additional variables use $\PAR_N$. Define two functions by
+\begin{equation}\label{eq:select}
+\begin{array}{c@{\qquad}ccc}
+ &s=0&s=1,\ z=0&s=1,\ z=1\\ \hline
+ f_-&\PAR_N&U&U\\
+ f_+&\PAR_N&U&V
+\end{array}
+\end{equation}
+Both functions have the same declared arity. The selector $z$ and
+the variables of $V$ are dummy inputs for $f_-$.
+
+\begin{lemma}[Exact selector budget]\label{lem:selector}
+Suppose $Q_q(U)\ge H_0$. Suppose also that within
+$B_q=\max\{\ceil{N/(2q)},H_0\}$ rounds an exact strategy can read the
+selectors and, when $s=1$, compute the designated path for each
+function. Then $Q_q(f_-)=Q_q(f_+)=B_q$.
+\end{lemma}
+\begin{proof}
+The two common restrictions give the lower bound. With probability
+$1/3$ compute and return parity exactly, ignoring the selectors. With
+probability $2/3$ use the selector strategy, returning a fair guess if
+$s=0$. For $s=0$ success is $1/3+(2/3)(1/2)=2/3$, and for $s=1$ the
+second strategy alone guarantees success at least $2/3$. Both branches
+fit the budget, with no selector cost in the parity branch.
+\end{proof}
+
+\subsection{The sharp pair}
+Return to \eqref{eq:sharp}. In \eqref{eq:select} take
+\begin{equation}\label{eq:pair}
+ H'=4th,\qquad N'=4096tp,\qquad
+ N=N',\qquad U=P_{H',32},\qquad V=R_{th,h,12d}.
+\end{equation}
+Write $F_-,F_+$ for these functions. There is room for the matrix
+of $V$ because $h\ge192d$. The largest table has $h^{32}$ rows and
+all remaining parameters are polynomial in $p$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+ box/.style={rounded corners=3pt,draw=ink!55,minimum height=7.6mm},
+ lab/.style={font=\small\bfseries,text=ink}]
+\node[lab] at (3.25,3.11) {Common branches};
+\node[lab] at (7.03,3.11) {Last branch};
+\node[lab] at (10.97,3.11) {Depth with $J$};
+\node[font=\footnotesize,ink] at (3.25,2.63) {$s=0$ or $(s,z)=(1,0)$};
+\node[font=\footnotesize,ink] at (7.03,2.63) {$(s,z)=(1,1)$};
+\foreach \y/\f in {1.84/{F_-},.67/{F_+}}{
+ \node[ink] at (.51,\y) {$\f$};
+ \node[box,minimum width=37mm,fill=ink!4] at (3.25,\y)
+   {$\PAR_{N'}\ \text{or}\ P_{H',32}$};
+ \draw[->,ink,thick] (8.57,\y)--(9.33,\y);
+}
+\node[box,draw=sea,fill=sea!7,minimum width=27mm] at (7.03,1.84) {$P_{H',32}$};
+\node[box,draw=sand,fill=sand!7,minimum width=27mm] at (7.03,.67) {$R_{th,h,12d}$};
+\node[box,draw=sea,fill=sea!7,minimum width=30mm] at (10.97,1.84) {$\Theta(th)$};
+\node[box,draw=sand,fill=sand!7,minimum width=30mm] at (10.97,.67) {$\Theta(th^2)$};
+\end{tikzpicture}
+\caption{The common restrictions determine both uncomposed profiles
+exactly. On the last branch of $F_+$ each successor is a linear image of
+$h$ inner outputs. After composition this branch determines the cost
+of $F_+$.}\label{fig:pair}
+\end{figure}
+
+\begin{theorem}[Identical profiles]\label{th:pair}
+For all $p\ge2^{30}$ and every integer $1\le q\le p$,
+\begin{align}
+ Q_q(F_-)=Q_q(F_+)&=\max\{\ceil{N'/(2q)},H'\},\label{eq:equal}\\
+ S_p(F_-,J)=S_p(F_+,J)&=\Theta(tp),\label{eq:equalS}\\
+ T_p(F_-,J)&=\Theta(th),\qquad T_p(F_+,J)=\Theta(th^2).\label{eq:equalT}
+\end{align}
+\end{theorem}
+\begin{proof}
+Since $h^{32}\ge256p(H')^2$, Lemma~\ref{lem:validated} gives the
+required restriction. When $q\ge32h+2$, read the selectors and first
+entire row of $U$ together. Continuing $U$ costs at most $H'$ rounds in
+total, checking encodings classically. Starting $V$ after the selectors
+costs at most $2+th\ceil{h/q}\le H'$. At smaller widths allow two
+rounds for the selectors and one for the terminal bit. Both paths fit
+$3+H'\ceil{32h/q}$ rounds. This is at most $N'/(2q)$ since
+\[
+ 3q+H'(32h+q)\le3(32h+1)+4th(64h+1)\le2048tp .
+\]
+For the last inequality use $h^2<4p$, $h\ge2^{15}$ and $t\ge1$.
+Lemma~\ref{lem:selector} proves \eqref{eq:equal}. The common profile dominates $\max\{tp/(2q),th\}$, so
+the split lower bound in Theorem~\ref{th:sharp} applies unchanged.
+The split $q=1$ gives the matching upper bound for \eqref{eq:equalS}.
+
+For $F_-$, evaluate selectors exactly. The parity branch uses $4096$
+successive sets of $p$ lanes. Equation~\eqref{eq:laneprob} covers all
+sets together. The other branch uses the serial validated path with
+the clean oracle for $J$. Both cost $O(th)$ rounds, while restriction
+gives at least $H'$.
+
+For $F_+$ restrict to $V$. To apply Theorem~\ref{th:forced}, use height
+$th$, row length $h$, address length $12d$ and $r=\ceil{p/h}$. In
+particular $r\le2p/h$ and \eqref{eq:J} gives $Q_r(J)\ge h/32$.
+For an explicit upper bound, split each batch of the deterministic
+$61$-round evaluation into at most $h$ pieces. Thus for
+$D=\adv_r(J)$,
+\[
+ h/1024\le D\le 61h/c_0,\qquad w=1+\floor{D/128}\le20h
+\]
+using $c_0>1/36$. Since $h/10\ge12\ln h$ for $h\ge2^{15}$, the
+left side of \eqref{eq:window} is at most
+$40\sqrt2\,t/h^3<1/6$, where $t\le h$.
+This verifies the window condition throughout the stated range.
+Consequently $Q_p(V\circ J)=\Omega(th^2)$. Conversely, the exact
+integer formula at $q=1$ and the clean oracle yield an $O(tp)$
+algorithm by direct substitution. As $p\le h^2<4p$, this proves
+\eqref{eq:equalT} and part (ii) of Theorem~\ref{th:main}.
+\end{proof}
+
+\paragraph{Error of any profile estimate.}
+Write $\mathcal Q_p(u)=(Q_1(u),\ldots,Q_p(u))$. A positive estimate
+$E$ from $p,\mathcal Q_p(f),\mathcal Q_p(g)$ has multiplicative error
+$\max\{E/T_p,T_p/E\}$. For two true answers $a\le b$ giving the same
+data, at least one error is at least $\sqrt{b/a}$, since
+$(E/a)(b/E)=b/a$. Theorem~\ref{th:pair} gives
+$\Omega(p^{1/4})$. This exponent is optimal even without a depth bound.
+For bounded $Q_p(g)$, \eqref{eq:ceiling} and \eqref{eq:upper} place $T_p$ between
+constant multiples of $S_p/\sqrt p$ and $S_p\log(2p)$, respectively.
+Their geometric mean gives error $O(p^{1/4}\sqrt{\log(2p)})$.
+Theorem~\ref{th:upperall} removes the logarithm from the upper bound.
+Corollary~\ref{cor:exponent} gives the optimal error without a depth cap.
+One may also use the endpoint interval with lower bound
+\eqref{eq:lower} and upper bound $O(Q_1(f)Q_p(g))$. No conclusion
+about exact profiles beyond width $p$ is needed for the obstruction.
+
+
+\section{A one-round inner function on at most \texorpdfstring{$p$}{p} bits}\label{sec:dense}
+The verified path uses many more than $p$ bits. We now give a construction
+whose entire input can be read in a single width-$p$ round. The resulting
+separation has one logarithm in the denominator but the faster algorithm
+is deterministic. The challenge is to use small tables without allowing
+a search for exceptional rows. We fill the tables with independent bits
+and arrange that a hidden layer nearly randomizes a pair of words.
+Later layers act by permutations, so even knowledge of the entire suffix
+does not remove this uncertainty.
+
+\subsection{Selecting one bit from each bank}
+For now choose arbitrary integers $h\ge1$, $W\ge1024$ and $b$ satisfying
+\begin{equation}\label{eq:dparam}
+ 2^b\ge16W(2h)^{12},\quad
+ k=16b,\quad L=kW,\quad c=L/512,\quad
+ \delta=(2h)^{-6},\quad \mathcal V=\F^b .
+\end{equation}
+A table has $k$ banks of $W$ positions each. Use an instance $B$ of
+Lemma~\ref{lem:matrix} with $b$ rows and $k$ columns. We also need a
+selector $D(a)$ that takes one position in each bank for each
+$a\in\mathcal V$. We treat it both as a set and as a list in bank order.
+
+\begin{lemma}[Sampling property]\label{lem:sampling}
+The selector can be fixed so that every $E\subseteq[L]$ of size at most
+$L/256$ satisfies
+\begin{equation}\label{eq:sample}
+ \Pr_{a\ {\rm uniform}}\big\{|D(a)\cap E|\ge k/8\big\}\le\delta^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Draw independent uniform positions for each bank and address. For fixed
+$E$, its bank densities $d_i$ have average at most $1/256$. With
+$Z=|D(a)\cap E|$, the exponential moment and the arithmetic-geometric
+mean inequality give
+\[
+ \Pr(Z\ge k/8)\le16^{-k/8}\prod_i(1+15d_i)
+ \le 2^{-k/2}(271/256)^k\le 2^{-k/4}=2^{-4b},
+\]
+using $271^4<2\cdot256^4$. The probability that any such $E$ has
+$16W$ or more bad addresses is at most
+$2^L(2^b\,2^{-4b})^{16W}=2^{-2L}<1$, by choosing the addresses and
+using independence. Fewer than $16W$ among $2^b$ addresses suffice
+by \eqref{eq:dparam}. Fix the lexicographically first such selector.
+\end{proof}
+
+For a table $X$ write $U_X(a)=BX[D(a)]$. Layer $i$ of the function
+$G=G_{h,W,b}$ has two tables $X_i,Y_i$. Starting at $(0,0)$, update
+the pair $(a,d)\in\mathcal V^2$ at this layer by
+\begin{equation}\label{eq:updates}
+ a'=a+U_{X_i}(d),\qquad d'=d+U_{Y_i}(a'),\qquad
+ (a,d)\gets(a',d').
+\end{equation}
+Return the first bit of the final first word. Every layer is a permutation
+for any fixed tables. Given $(a',d')$, first recover $d=d'+U_{Y_i}(a')$
+and then $a=a'+U_{X_i}(d)$. Should the first updated word alone be
+uniform, the second update still needs a separate argument. Its selected
+positions depend on that first word.
+All $2hL$ bits are counted, including the unused last $Y_h$.
+
+\begin{theorem}[Dense-table profile]\label{th:G}
+For every integer $r\ge1$,
+\begin{equation}\label{eq:G}
+ \max\left\{1,\frac{hk}{8r},\frac{h}{1+r/c}\right\}
+ \le Q_r(G)\le
+ \min\left\{2h\ceil{k/r},\ceil{2hL/r}\right\}.
+\end{equation}
+In particular the order is $\max\{1,hk/r,\min\{h,hL/r\}\}$ with
+absolute constants. Both upper bounds are deterministic.
+\end{theorem}
+Following the path or reading everything gives the upper bounds. For a
+projection, identify every bit of each bank in each $X_i$ with one new
+variable unique to that bank and layer. Set all $Y_i$ to zero.
+The selected vector now ignores the address, giving parity on
+$h|B^{\mathsf T}e_1|\ge hk/4$ bits. This proves the first two lower
+bounds. The order claim follows from \eqref{eq:G} by using the first
+upper bound when $r\le L$ and the second otherwise, since
+$h/(1+r/c)$ is within absolute factors of $\min\{h,hL/r\}$.
+We prove the remaining lower bound in the next three steps.
+
+\subsection{A layer with few relevant Fourier coordinates}
+Let a state be a vector-valued function of the independent uniform table
+bits with squared norm the average of its squared pointwise norms. This
+is the Hilbert space of the algorithm with a uniform input register
+adjoined. On one table use either the value representation or the
+orthonormal basis of Walsh characters
+$\chi_E(X)=(-1)^{\sum_{i\in E}X_i}$. Orthogonality follows by summing
+over a free bit and the number of characters equals the dimension.
+In particular a change of basis preserves the sum of squared norms
+for vector coefficients.
+
+In the Hadamard basis of answer registers, a fixed tuple with fixed
+answer labels multiplies by a character on at most $r$ bits, canceling
+even repetitions. In the Fourier basis this shifts the labels by
+symmetric difference with that set. The controls are orthogonal.
+Input-independent workspace operations commute with all projections
+on input space used below.
+
+Write $E_{X_i},E_{Y_i}$ for the two Fourier labels in layer $i$, and
+$d_i=|E_{X_i}|+|E_{Y_i}|$ for its degree. To test layer $j$, express
+all earlier layers in the value basis, so its incoming pair $(a,d)$ is
+determined. The test is
+\begin{equation}\label{eq:pass}
+                         |E_{X_j}\cap D(d)|<k/8 .
+\end{equation}
+Let $\mathcal U_j$ impose both \eqref{eq:pass} and $d_j\le L/256$,
+and let $P_j$ be its orthogonal projector. The test commutes with
+Fourier conditions on layers $j$ and later. It need not commute with
+Fourier conditions on earlier layers. Let $Z_G$ be multiplication by
+$(-1)^G$.
+
+\begin{lemma}[Hidden layer]\label{lem:hidden}
+For $v\in\mathcal U_j$ and $i>j$, the projection of $v$ onto
+$d_i\le L/256$ and failure of \eqref{eq:pass} at $i$ has norm at most
+$2\delta\norm v$. The assertion also holds if both conditions at $i$
+are evaluated on the same fixed shifts of its two Fourier labels.
+Moreover,
+\begin{equation}\label{eq:local}
+                         \norm{P_jZ_GP_j}\le3\delta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix values of the prefix before $j$. For the first assertion fix the
+values of intervening layers $j+1,\ldots,i-1$ and a Fourier label pair
+at $i$. For \eqref{eq:local} fix values of all later tables instead.
+All these operations select orthogonal slices outside layer $j$ and
+preserve its defining conditions. Work in one slice and continue to
+write $v$ for the restricted vector. All estimates are homogeneous
+in its norm.
+
+\emph{First update.}
+Even for each fixed Fourier label of $Y_j$, the squared mass at the
+first updated word $a'$ is uniform. To see this, multiplication by
+a nontrivial character $(-1)^{u\cdot a'}$ is, up to a fixed sign,
+multiplication by an $X_j$ character on at least $k/4$ positions in
+$D(d)$, by the distance of $B$. Two allowed $X_j$ labels use strictly
+fewer than $k/8$ of these positions each. Their symmetric difference
+cannot equal this support, so the inner product with the multiplied
+vector vanishes. Expanding each indicator of a value of $a'$ in
+characters proves the asserted uniformity, including for vector-valued
+coefficients.
+
+\emph{Second update.}
+In the $X_j$ value and $Y_j$ Fourier bases discard all components with
+$|E_{Y_j}\cap D(a')|\ge k/8$. Since $|E_{Y_j}|\le L/256$, uniformity
+for each such label and \eqref{eq:sample} bound the discarded squared
+mass by $\delta^2\norm v^2$. Write $w$ for the retained vector. For
+each fixed $X_j$, the same character argument in $Y_j$ now gives
+uniform squared mass for $d'$. At every $a'$ the discard could only
+decrease mass. Thus for each $(u,z)\in\mathcal V^2$,
+\begin{equation}\label{eq:mass}
+ \norm{\id[(a',d')=(u,z)]w}^2\le\frac{\norm v^2}{|\mathcal V|^2},
+ \qquad 0\le\norm v^2-\norm w^2\le\delta^2\norm v^2 .
+\end{equation}
+The loss is measured after the first update. No commutation of the
+successive tests is assumed.
+
+For the first assertion, fixed intervening layers permute the pairs.
+If the shifted labels satisfy the size condition, the fraction of pairs
+whose second word fails the test at $i$ is at most $\delta^2$ by
+\eqref{eq:sample}. If they do not, the joint projection is zero.
+Equation~\eqref{eq:mass} therefore bounds the projected norm on $w$ by
+$\delta\norm v$. Restoring $v-w$ adds at most $\delta\norm v$.
+Sum the squares over the slices.
+
+For the compression bound, the sign of the final first bit is balanced
+over uniform outgoing pairs because the entire fixed suffix permutes
+them. In \eqref{eq:mass} the pointwise deficits from uniform mass
+$\norm v^2/|\mathcal V|^2$ are nonnegative and total at most
+$\delta^2\norm v^2$. Thus $|\ip w{Z_Gw}|\le\delta^2\norm v^2$.
+Replacing both occurrences of $w$ by $v$ changes this form by at most
+$2\delta\norm v^2$. Summing over slices and taking the Hermitian
+Rayleigh quotient gives \eqref{eq:local}.
+\end{proof}
+
+
+\subsection{Accounting for queries to later layers}
+The state can already depend on later tables when a new layer is
+reached. We charge for this dependence by putting a cost on the total
+degree beyond each possible prefix. For a complete Fourier label let
+\begin{equation}\label{eq:score}
+ u_s=s+c^{-1}\sum_{i>s}d_i,\qquad 0\le s\le h .
+\end{equation}
+For a real budget $0\le\beta<h$, define the cut $j$ to be one plus
+the \emph{last} $s$ with $u_s\le\beta$, or leave the label unassigned
+if none exists. Since $u_h=h$, any cut is in $[h]$. The event of
+cut $j$ says $u_{j-1}\le\beta$ and $u_s>\beta$ for every $s\ge j$.
+It therefore depends only on the Fourier labels from $j$ onwards.
+In particular
+\begin{equation}\label{eq:crossing}
+         u_j>\beta\ge u_{j-1},\qquad
+         u_j-u_{j-1}=1-d_j/c,\qquad d_j<c .
+\end{equation}
+An early crossing would not give the same suffix description when the
+scores decrease later.
+
+Let $P_{\beta,j}$ impose cut $j$ and the test \eqref{eq:pass} there.
+The two conditions commute by the suffix description. Although different
+tests may fail to commute, the ranges for distinct $j$ lie in orthogonal
+Fourier cut spaces. Thus $P_\beta=\sum_jP_{\beta,j}$ is a projector,
+and each summand has range in $\mathcal U_j$. At budget zero the initial
+constant vector has cut one and passes.
+
+\begin{lemma}[Advance of the cut]\label{lem:advance}
+For a width-$r$ batch $O$ and $\beta'=\beta+1+r/c<h$,
+\[
+              \norm{(I-P_{\beta'})O P_\beta}\le2h\delta .
+\]
+Consequently after $R$ rounds with $\beta_R=R(1+r/c)<h$, the final
+unit vector $v$ satisfies
+\begin{equation}\label{eq:leak}
+                    \norm{(I-P_{\beta_R})v}\le2hR\delta.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On incoming cut $j$, $u_j\le\beta+1$. For each fixed query control the
+shift changes $u_j$ by at most $r/c$, so $j$ is affordable at the new
+budget. Every shifted label therefore has a cut $i>j$. This holds for
+the entire cut range because the shift is a permutation of Fourier
+labels for each control.
+
+Fix a proposed outgoing cut $i>j$ and a control. In the value basis
+through layer $i-1$ and Fourier basis from $i$ onwards, the new cut
+and failure of its test are diagonal. Queries to earlier layers only
+multiply by a phase here. They do not change the projected norm.
+The remaining queries shift labels by fixed sets. Pull the conditions
+back across these shifts. By \eqref{eq:crossing}, they require in
+particular that the shifted degree at $i$ is below $c$ and the shifted
+test fails. Drop all other outgoing cut conditions. Lemma~\ref{lem:hidden}
+on the \emph{pre-query} vector now gives norm at most $2\delta$ times
+the incoming norm. Orthogonal controls allow summation of these
+squared bounds.
+
+The possible failing components at distinct outgoing cuts are orthogonal.
+For a block operator with at most $h$ incoming and $h$ outgoing spaces
+and block norms at most $b'$, each output component has norm
+at most $b'\sum_j\norm{v_j}$, whose square
+is at most $(b')^2h\sum_j\norm{v_j}^2$. Summing over outputs gives operator
+norm at most $hb'$. Apply this with $b'=2\delta$. An existing failing component
+propagates with norm at most its previous norm, and workspace operations
+commute with $P_\beta$. Induction gives \eqref{eq:leak}. The argument
+does not measure a cut during the computation.
+\end{proof}
+
+\subsection{Interference between different cuts}
+Small bias on each individual cut does not bound the bias on a
+superposition. The missing estimate comes from the low degree of the
+output sign in any one layer, even with every other table fixed.
+
+\begin{lemma}[Cross terms]\label{lem:offdiag}
+For $0\le\beta<h$,
+\begin{equation}\label{eq:global}
+                         \norm{P_\beta Z_G P_\beta}\le5h\delta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix the other layers in the value basis. In layer $j$, $k$ selected
+bits of $X_j$ determine which $k$ bits of $Y_j$ are needed. Expand
+over all first bit patterns by indicators of degree at most $k$.
+For a given pattern the final sign depends on only $k$ second bits,
+so its Fourier degree in that layer is at most $2k$. Consequently
+multiplying a vector of degree below $c$ there by $Z_G$ yields degree
+at most $c+2k\le L/256$, since $W\ge1024$. This holds on the full
+space by summing over the other layer values.
+
+Take unit vectors $v_\ell,v_j$ from cuts $\ell<j$, with their tests
+passed. In $\ip{Z_Gv_j}{v_\ell}$ we may first project $v_\ell$ to
+$d_j\le L/256$ by the degree bound and \eqref{eq:crossing}. Its
+component failing the test at $j$ has norm at most $2\delta$ by
+Lemma~\ref{lem:hidden} at $\ell$. Its passing part belongs to
+$\mathcal U_j$, as does $v_j$, so \eqref{eq:local} bounds the
+remaining contribution by $3\delta$. This proves a $5\delta$ bound
+on each off-diagonal block by Hermitian symmetry. The diagonal blocks
+are bounded by $3\delta$. The block estimate of Lemma~\ref{lem:advance}
+gives \eqref{eq:global}.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:G}]
+Suppose $R(1+r/c)<h$. The final output sign measurement is a workspace
+contraction $A$ independent of the input register. Replace $v$ by
+$P_{\beta_R}v$ on both sides of the correlation with $Z_G\otimes A$.
+By \eqref{eq:leak} this costs at most $4hR\delta$. The contraction
+commutes with the input projectors, so \eqref{eq:global} yields
+\[
+ |\ip v{(Z_G\otimes A)v}|\le5h\delta+4hR\delta
+ \le9h^2(2h)^{-6}<1/3 .
+\]
+Worst-case error at most $1/3$ requires correlation at least $1/3$ even
+on average over the uniform tables. This contradiction gives the last
+lower bound of \eqref{eq:G}.
+\end{proof}
+
+\section{A simultaneous separation in four models}\label{sec:small}
+We specialize the dense-table result and return to the original binary
+outer function \eqref{eq:binary}. Write $D_s$, $R_s$ and $Q^E_s$ for
+deterministic, randomized with worst-case error at most $1/3$, and
+exact quantum round complexities. Each dominates $Q_s$ and is at most
+$D_s$. Classical algorithms can be simulated coherently with their
+randomness retained. For any of these measures the fixed-split and
+composition costs mean \eqref{eq:ST} with the same measure throughout.
+
+\begin{theorem}[One-round inner evaluation]\label{th:simul}
+For every integer $p\ge2^{56}$ put
+\begin{equation}\label{eq:strong}
+ h=\ceil{\sqrt p},\quad b=\ceil{16\log(2p)},\quad k=16b,\quad
+ W=\left\lfloor\frac{p}{2kh}\right\rfloor,\quad g=G_{h,W,b}.
+\end{equation}
+The inner arity is at most $p$. With $f$ as in \eqref{eq:binary},
+simultaneously for $Q,D,R,Q^E$,
+\begin{align}
+ S_p(f,g)&\ge p/8194,\qquad S_p(f,g)=\Theta(p),\label{eq:simS}\\
+ hk/8&\le T_p(f,g)\le 2hk+(h-1)b_0+1.\label{eq:simT}
+\end{align}
+Thus $T_p=\Theta(\sqrt p\log p)$ and $S_p/T_p=\Theta(\sqrt p/\log p)$.
+\end{theorem}
+\begin{proof}
+Here $h\le2\sqrt p$ and $k\le272\log(2p)$. The quantity
+$\sqrt p/(1088\log(2p))$ exceeds $1025$ at $2^{56}$ and increases
+thereafter by differentiation. Hence $W\ge1024$. Also
+$16W(2h)^{12}\le 2^{28}p^7\le(2p)^{16}\le2^b$. Rounding down loses
+at most half, giving $p/(4h)\le L=kW\le p/(2h)$. This verifies
+\eqref{eq:dparam} and $2hL\le p$.
+
+For $r=\ceil{p/q}$, \eqref{eq:ordinary} and \eqref{eq:G} imply
+\[
+ Q_q(f)Q_r(g)\ge
+ \max\{p/(2q),h\}\,\frac{h}{1+4096h/q}\ge p/8194 .
+\]
+Indeed $512r/L\le4096h/q$. For $q\le h$ use
+$ph/[2(q+4096h)]$, and for $q\ge h$ use $h^2/4097$.
+This quantum lower bound holds for every measure under consideration.
+The split $q=1$ costs $O(p)$ even deterministically by reading the
+parity bits, following the path and using $D_p(g)=1$.
+
+In the true composition, follow \eqref{eq:updates} on the $p$ parity
+blocks simultaneously, one query per block per round. Then read the
+entire inner input for each required outer path bit in one round. This
+deterministic algorithm has the depth in \eqref{eq:simT} and uses
+\[
+                      2hkp+2hL((h-1)b_0+1)
+\]
+bit calls before padding. Conversely, fix the outer path and perform
+the bank projection from Theorem~\ref{th:G} independently in every
+parity block. The result contains parity on at least $phk/4$
+independent variables. Lemma~\ref{lem:basics} forces at least $hk/8$
+rounds, even with bounded quantum error.
+\end{proof}
+
+Thus the exponent $1/2$ in \eqref{eq:ceiling} is already attained up
+to a logarithm when the entire inner input fits in a round. The
+logarithm-free bound of Theorem~\ref{th:sharp} uses a larger inner
+input and bounded-error quantum algorithms for its narrow computations.
+
+
+\subsection{Identical profiles with a one-round inner function}
+For an inner function on at most $p$ bits we can give an additional
+comparison of the profiles at widths \emph{above} $p$. Use
+\eqref{eq:strong} and the selector \eqref{eq:select} with
+\begin{equation}\label{eq:smallerpair}
+\begin{gathered}
+ t=h,\quad \ell=\ceil{10\log p},\quad H=4h,\quad N=8p,\quad
+ b_C=\ceil{20\log p},\\
+ U=C_H\text{ with }b_C\text{-bit addresses},\qquad V=R_{h,h,\ell}.
+\end{gathered}
+\end{equation}
+Let $n_V=((h-1)h+1)2^\ell$ be the arity of $V$.
+
+\begin{theorem}[A common profile with one-round inner evaluation]\label{th:smallpair}
+For the parameters of \eqref{eq:smallerpair},
+\begin{align}
+ Q_q(f_-)=Q_q(f_+)&=\max\{\ceil{4p/q},4h\}
+                  &&(1\le q\le p),\label{eq:smallprofile}\\
+ T_p(f_-,g)&=\Theta(\sqrt p\log p),&
+ T_p(f_+,g)&=\Theta(p).\label{eq:smallT}
+\end{align}
+Both fixed splits have order $p$. The two outer profiles are within
+absolute constant factors of one another at every positive width.
+\end{theorem}
+\begin{proof}
+We have $h^2\le2p$, $b_C\le21\log p$, $\ell\le11\log p$ and
+$h\ge16\ell$. For the last inequality and the logarithmic comparisons
+below, $\sqrt p/\log p$ is increasing for $p\ge2^{56}$ and is at least
+$2^{28}/56$. Since $n_V\le4p^{11}$ and $H^2\le32p$,
+$2^{b_C}\ge p^{20}\ge256n_VH^2$. Thus the ordinary path forces
+$H$ rounds through width $n_V$, by Lemma~\ref{lem:path}.
+
+For $q\ge b_C+2$ the selectors fit with the first ordinary address.
+The ordinary path then takes at most $H$ rounds in total. For smaller
+$q$ the cost is at most $3+H\ceil{b_C/q}\le4p/q$, since
+\[
+ 3q+H(b_C+q)\le 3(b_C+1)+H(2b_C+1)\le4p .
+\]
+Indeed the last left side is at most $410\sqrt p\log p$ using
+$H\le8\sqrt p$. For $V$ at any width the cost is at most
+$3+h\ceil{h/q}\le 2h+2p/q\le\max\{4h,4p/q\}$.
+Apply Lemma~\ref{lem:selector}. In fact the equality through $p$
+continues through $n_V$. For still larger widths compute $f_-$ and
+add at most two rounds to read all of $V$ and the selectors, overriding
+the result when needed. Conversely $f_-$ is obtained by fixing $z=0$
+in $f_+$, retaining any unused variables. This proves the all-width
+comparison.
+
+For $f_-$ after composition, compute the selectors, use eight batches
+of the parity algorithm of Theorem~\ref{th:simul} when needed, and
+read the ordinary addresses one bit at a time by full batches.
+The parity projection there also gives the lower bound. For $f_+$
+use the restriction $V\circ g$. At $r=\ceil{p/h}$ we have $k\le r\le h$
+by \eqref{eq:strong} and $W\ge1024$. As $L\ge p/(4h)$ and
+$r\le2p/h$, \eqref{eq:G} gives $Q_r(g)=\Theta(h)$, with a deterministic
+upper bound $2h$.
+
+For clarity, $\adv_r(g)\le p$ here. Order the at most $p$ coordinates
+and partition every differing pair by its first difference. Each
+resulting part of a feasible matrix is its singleton-filtered matrix
+with only equal-prefix blocks retained. Such a block diagonal compression
+has norm at most one, so the triangle inequality proves the claim.
+Thus $w\le1+p/128\le p$, and $e^{-h/10}\le p^{-10}$. The left side of
+\eqref{eq:window} is at most $2h p\sqrt{2p^{-9}}\le4p^{-3}<1/6$.
+Theorem~\ref{th:forced} gives $\Omega(h^2)$ and its exact upper
+algorithm costs $O(h^2)$. The other branches have already been bounded.
+Finally \eqref{eq:smallprofile} dominates the restrictions used in
+\eqref{eq:simS}, while $q=1$ costs $O(p)$.
+\end{proof}
+
+The same argument with a common estimate for two true answers gives
+worst-case multiplicative error $\Omega(p^{1/4}/\sqrt{\log p})$ here.
+Theorem~\ref{th:pair} removes the loss for bounded inner depth.
+
+\section{The cost of ordinary binary addresses over OR}\label{sec:or}
+We return to the binary construction of Theorem~\ref{th:basic}.
+Its path has $\Theta(\sqrt p)$ steps and each row has
+$b=\Theta(\log p)$ independent OR outputs. Giving a whole round
+to each bit takes $b$ rounds per row. We show that $\Theta(\sqrt b)$
+rounds per step suffice in the high-confidence computation and are
+necessary in aggregate.
+
+\begin{theorem}[Sharp binary-address gap]\label{th:binarysharp}
+For the unmodified family \eqref{eq:binary} with $g=\OR_p$,
+\[
+ T_p(f,g)=\Theta\big(\sqrt{p\log(2p)}\big),\qquad
+ \frac{S_p(f,g)}{T_p(f,g)}
+   =\Theta\left(\frac{p^{1/4}}{\sqrt{\log(2p)}}\right).
+\]
+The same orders hold for $p=h^2$ a power of two with $M=p^3$.
+\end{theorem}
+
+\subsection{Predicting an ordinary address}
+In this section $b=b_0$ from \eqref{eq:binary}, or $b=3\log p$ on the
+indicated subsequence. The lower bound uses Lemma~\ref{lem:predict}'s
+method with a different observable. There is no distance guarantee
+for the identity encoding. In particular a character can ask for just
+one output bit, so we sum bounds over \emph{all} character weights.
+
+\begin{lemma}\label{lem:star}
+Independently in each of $b$ blocks use the zero string with probability
+$1/2$ and an equiprobable singleton otherwise. After
+$a\le\sqrt b/630$ width-$p$ rounds, any guess of the $b$ OR outputs
+succeeds with probability at most $2^{-2b/3}$. Independent side
+information is allowed.
+\end{lemma}
+\begin{proof}
+On the input space indexed by zero and the $p$ singletons let $u$ be
+the uniform unit vector on the singletons and put
+\[
+ B=\ket0\bra u+\ket u\bra0,\qquad
+ v=(\ket0+u)/\sqrt2,\qquad
+ \Lambda=\frac{I-\alpha B}{1-\alpha},\quad \alpha=63/65 .
+\]
+The squared coordinates of $v$ give the input law. We have $Bv=v$,
+$\Lambda v=v$, $\Lambda\succeq I$ and $ZBZ=-B$ for the OR sign $Z$.
+On the pair of eigenspaces at $\lambda,-\lambda$ of $B$, the norm
+of $\Lambda^{-1/2}Z\Lambda^{-1/2}$ is
+$(1-\alpha)/\sqrt{1-\alpha^2\lambda^2}\le1/8$.
+
+A query sign $P$ touching $s$ positions fixes $\ket0$ and changes $u$
+by a vector of norm at most $2\sqrt{s/p}$. The matrix $PBP-B$
+has that vector as its only off-diagonal column and its transpose
+as the corresponding row, so its norm has the same bound. It follows
+that $P\Lambda P\preceq(1+63\sqrt{s/p})\Lambda$.
+As $\sum_i\sqrt{s_i/p}\le\sqrt b$ by Cauchy--Schwarz, the product
+observable has expectation at most $\exp(63a\sqrt b)$ by the proof
+of Lemma~\ref{lem:predict}. A character of weight $m$ has correlation
+at most this times $8^{-m}$. Summing the equality expansion gives
+\[
+ \Pr(\text{correct word})\le
+ e^{63a\sqrt b}2^{-b}\sum_{m=0}^b\binom bm8^{-m}
+ \le (e^{1/10}\,9/16)^b\le(5/8)^b\le2^{-2b/3},
+\]
+since $e^{1/10}<10/9$ and $(5/8)^3<1/4$.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{th:binarysharp}]
+Fix the parity part and plant a path as in Lemma~\ref{lem:path}.
+Realize each bit of each addressed row, including the terminal bit,
+by the independent block distribution in Lemma~\ref{lem:star}. Place
+zeros everywhere else. Use windows of
+$w=1+\floor{\sqrt b/630}$ calls, exposing through layer $j$ in
+window $j$. As in the proof of Theorem~\ref{th:forced}, before each
+call the next exceptional address has guessing probability at most
+$2^{-2b/3}$. Uniform guessing when a slot does not name the next layer
+covers the still later addresses, whose probabilities are $2^{-b}$.
+
+There is a further saving. Even when the slot specifies a hidden
+exceptional row correctly, the specified raw bit is one with probability
+$1/(2p)$. Indeed, for each hidden layer separately its incoming address
+and the comparison state use no contents of the fresh row in that layer.
+One may condition on the earlier planted data and the proposed index
+for that layer, and then average its independent contents. Thus the
+expected squared mass of differing tuples after summing over $p$ slots
+is at most $2^{-2b/3}/2$. The full distance through $(h-1)w$ rounds is
+at most
+\[
+           2(h-1)w\,2^{-b/3}/\sqrt2=o(1),
+\]
+because $2^b\ge256ph^2$ in \eqref{eq:binary}, or $2^b=p^3$ in the
+second case, and $w=O(\sqrt{\log p})$. The simulated computation
+never sees the final fair bit. For large $p$ its distance from the
+true computation is below $1/6$, proving the lower bound
+$\Omega(h\sqrt b)$.
+\end{proof}
+
+
+\subsection{High confidence with one query per block per round}
+For the rest of the proof let $K=\ceil{\ln(12p)}$ and take $p$
+sufficiently large. On a parity block of length $p$, perform the exact
+searches \eqref{eq:exact} tuned to $j=1,\ldots,K$, always checking
+the measured position. This costs at most $(\pi/2)\sqrt{pK}+2K$
+queries. If the weight lies in this range we find a mark with certainty.
+To cover weights at least $K$, use $8K$ fresh trials mixing a uniform
+sample and \eqref{eq:trial} with equal probabilities and
+$m=\ceil{\sqrt{p/K}}$. At weights at most $p/2$ in this range,
+$m\sin(2\theta)\ge\sqrt2$ and at larger weights the sample suffices.
+Thus each trial succeeds with probability at least $1/8$ and the
+additional cost is at most $8K\ceil{\sqrt{p/K}}$ queries. This uses the
+small-error search method of Buhrman et al.\ \cite{BCWZ}. All $p$ blocks run concurrently
+in $O(\sqrt{p\log p})$ rounds, with total failure at most
+$p(7/8)^{8K}\le pe^{-K}\le1/12$.
+
+\subsection{High confidence at the width of an address row}
+Lemma~\ref{lem:row} follows from Higuchi's unrestricted search bound
+\cite[Theorem~4]{Higuchi}. Take $N=p$, minimum positive weight one,
+$W=\floor{p/b}$ and $s=\ln(12p)$. For large $p$ the three depth terms
+are $1$, $\sqrt{p/W}=O(\sqrt b)$ and $\sqrt{ps}/W=O(b\sqrt{\log p/p})$.
+Run $b$ searches concurrently in $bW\le p$ slots. A union bound gives
+error at most $be^{-s}=b/(12p)$. Our $\Omega(h\sqrt b)$ lower bound
+above concerns the whole dependent path, where future rows can be queried.
+
+We give a shorter proof for $b=\Theta(\log p)$ using Higuchi's
+interference probe \cite[Lemma~15]{Higuchi}. At small positive weights
+the probe amplitude is close to a nontrivial root of unity, so a finite
+geometric sum nearly cancels the amplitude of reporting zero.
+
+\begin{lemma}[One row]\label{lem:row}
+For either choice of $b$ in Theorem~\ref{th:binarysharp}, all $b$ OR
+outputs of a fixed row can be computed in $O(\sqrt b)$ rounds of width
+$p$ with joint error at most $b/(12p)$ for all sufficiently large $p$.
+\end{lemma}
+\begin{proof}
+Let $r$ be the largest odd integer at most $\sqrt b$ and put
+\[
+            \rho=r^2/p,\qquad m=\floor{\pi/\rho+1/2}.
+\]
+We have $r\ge\sqrt b/3$ and may suppose $K\rho\le1/16$,
+$1/\rho\le m\le4/\rho$, and $12\cdot19600 K^4 b^2\le p$, since
+$b,K=O(\log p)$.
+
+\emph{The probe.}
+For one OR of weight $l$, let $u$ be the uniform initial vector and
+$P$ the projector onto the marked positions. Let $A$ consist of
+$(r-1)/2$ Grover iterations and put $\Pi=A^*PA$. With
+$\theta=\arcsin\sqrt{l/p}$, we have $x=\ip u{\Pi u}=\sin^2(r\theta)$.
+This also holds for $l=0,p$. Define
+\[
+ S=I+(\ii-1)\Pi,\qquad R=\ket u\bra u+\ii(I-\ket u\bra u).
+\]
+Both are unitary. Resolving $S u$ along $u$ and its orthogonal complement
+and using $\Pi^2=\Pi$ gives the overlap
+\begin{equation}\label{eq:probe}
+ z=\ip u{SRSu}=[1+(\ii-1)x]^2+\ii(\ii-1)^2x(1-x)
+                =1+2\ii x-(2+2\ii)x^2 .
+\end{equation}
+In particular $|z|\le1$ and $z=1$ at weight zero. A controlled $S$ uses
+$A$, a marked phase $\ii$ by query, phase and inverse query, then $A^*$.
+This is at most $r+1$ bit calls including controls via the dummy.
+The probe costs at most $2(r+1)$ calls.
+
+\emph{Coherent average.}
+Prepare $m-1$ registers in the state $u$ and a uniform selector
+$s\in\{0,\ldots,m-1\}$. Controlled on $s$, apply the probe to the first
+$s$ registers in parallel. This can be done by computing the independent
+control flags $\id[j\le s]$ reversibly, then uncomputing those flags.
+Undo the known state preparations and test whether all registers have
+returned to their initial values. Report absence on that event. Its
+amplitude is
+\begin{equation}\label{eq:geom}
+                         \frac1m\sum_{s=0}^{m-1}z^s .
+\end{equation}
+The common selector is essential. Sampling $s$ would average
+probabilities and would give no cancellation.
+
+\emph{Small weights.}
+For $1\le l\le K$ set $y=l/p$ and $a=l\rho=r^2y\le1/16$. We claim
+\begin{equation}\label{eq:roundroot}
+                     |z-e^{2\pi\ii l/m}|\le70a^2.
+\end{equation}
+Indeed $0\le\arcsin\sqrt y-\sqrt y\le y^{3/2}$, by integrating
+$(1-v^2)^{-1/2}-1\le2v^2$ on $0\le v\le1/4$.
+Thus $\theta\le2\sqrt y$ and
+$|r^2\theta^2-a|\le3r^2y^2\le3a^2$. Also
+$|\sin^2 v-v^2|\le v^4/3$, using $|v-\sin v|\le |v|^3/6$ by
+integrating $1-\cos v\le v^2/2$. Consequently
+$|x-a|\le(3+16/3)a^2\le9a^2$ and $x\le4a$. With
+$|e^{2\ii a}-1-2\ii a|\le2a^2$ by two integrations, \eqref{eq:probe}
+gives
+\[
+ |z-e^{2\ii a}|\le 2|x-a|+2\sqrt2\,x^2+2a^2\le68a^2 .
+\]
+Rounding $m$ changes the angle by at most
+$2l|\pi-m\rho|/m\le l\rho/m\le a^2$, proving \eqref{eq:roundroot}.
+Since $1\le l<m$, the geometric sum for $e^{2\pi\ii l/m}$ is zero.
+For numbers in the closed unit disk, taking the $s$th power increases
+their distance by at most a factor $s$, by telescoping. Hence
+\eqref{eq:geom} has modulus at most $35m a^2\le140l^2\rho$.
+The probability of absence is at most
+\[
+                 19600K^4 b^2/p^2\le 1/(12p).
+\]
+
+\emph{Larger weights.}
+In addition run $\ceil{8/\rho}$ fresh parallel trials, each an equal
+mixture of a sample and \eqref{eq:trial} with iteration count uniform
+on $0,\ldots,r-1$. All candidates are verified. Each trial succeeds
+with probability at least $\min\{1,l\rho\}/8$. For $l>p/2$ use the
+sample. For $0<l\le p/2$ and $r\sin(2\theta)\ge1$ use
+\eqref{eq:trial}. Otherwise $2\theta\le\pi/2$ and
+$\sin(2\theta)\ge4\theta/\pi$ imply $\theta<\pi/(4r)$.
+All angles $(2j+1)\theta$ are then below $\pi/2$. The search branch
+alone has average success at least
+\[
+ \frac{4\theta^2}{\pi^2}\,\frac1r\sum_{j=0}^{r-1}(2j+1)^2
+ =\frac{4\theta^2}{\pi^2}\frac{4r^2-1}{3}
+ \ge \frac{4}{\pi^2}l\rho .
+\]
+Taking the mixture proves the bound. For $l\ge K$ all trials miss
+with probability at most $\exp(-\min\{l,1/\rho\})\le e^{-K}$.
+Report a one if either procedure reports a one. Both procedures
+are exact at zero, and the two weight ranges each give error at most
+$1/(12p)$.
+
+\emph{Width accounting.}
+Across all $b$ outputs the total width, even if both procedures are
+allocated simultaneously, is at most
+\[
+ b(m-1+\ceil{8/\rho})\le13b/\rho\le117p .
+\]
+Split each batch into at most $117$ width-$p$ batches with no intervening
+processing. This realizes the tensor product even on entangled inputs.
+The depth is at most $117(2(r+1)+r)$ including erasure and candidate
+checks. A union bound over the outputs proves the lemma.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:binarysharp}]
+Use the serial searches in parallel on the parity blocks and
+Lemma~\ref{lem:row} at each of the $h-1$ path steps. Conditional on all
+earlier rows being correct, the next required row is fixed and all tests
+can use fresh workspaces. Read the terminal OR exactly in one full
+batch. The error is at most $1/12+(h-1)b/(12p)\le1/3$ for large $p$,
+and the total depth is
+$O(\sqrt{p\log p}+h\sqrt b)=O(\sqrt{p\log p})$. Together with the
+lower bound and \eqref{eq:Sbasic} this proves both orders. For the
+finite initial range use \eqref{eq:Tbasic} and nonconstancy, increasing
+absolute constants if necessary. For $p=h=M=1$ the path consists of
+the terminal bit alone.
+\end{proof}
+
+\section{A sharp bound for every outer function over OR}\label{sec:orall}
+Proposition~\ref{prop:or} assumed a particular shape for the outer
+profile. We now remove that assumption. In this section an adversary
+may be indexed by a promise domain, with every mask restricted to that
+domain. The proof of Theorem~\ref{th:adv} uses only pairs in the domain
+and applies verbatim.
+
+\begin{theorem}[Search blocks of arbitrary length]\label{th:allOR}
+For any Boolean outer function $f$ and all positive integers $m,p,q$,
+\begin{align}
+ Q_p(f\circ\OR_m)&\ge
+ \frac{c\,Q_q(f)}{1+p/(q\sqrt m)},\label{eq:orany}\\
+ Q_p(f\circ\OR_m)&\ge
+ c\sqrt{m/p}\,Q_{\ceil{\sqrt p}}(f)\qquad(m\ge p).\label{eq:orlong}
+\end{align}
+Here $c>0$ is absolute. Hence for nonconstant $f$,
+\[
+        S_p(f,\OR_m)/T_p(f,\OR_m)=O(\min\{p,m\}^{1/4}).
+\]
+The order for $m=p$ is attained by Theorem~\ref{th:sharp}.
+The conclusions also hold for AND.
+\end{theorem}
+
+A batch can touch $p$ different blocks. On the subdomain of zero and
+singleton inputs, reading $s_i$ positions in block $i$ will rotate an
+embedding vector through angle $O(\sqrt{s_i/m})$. For $m=p$ the sum of
+these angles can be of order $\sqrt p$. We must charge the effect to a
+bounded number of outer batches of width $\ceil{\sqrt p}$. Approximating
+a unitary to fixed accuracy does not suffice, since the error could be
+multiplied by the norm of the outer adversary.
+
+\subsection{Exact correction of a phase}
+Write $D_a$ for the diagonal matrix of a scalar function $a$ on an input
+domain and $[A,B]=AB-BA$. A matrix obeys the \emph{width-$q$ masks} if
+$\norm{A\odot\Delta_I}\le1$ whenever $|I|\le q$. We need no output
+support in the next calculation. A query batch $O$ of width $q$
+satisfies $\norm{[A\otimes I,O]}\le2$ under these masks by the sign
+calculation of Theorem~\ref{th:adv}. Commutator costs add for products
+of contractions by $[A,UV]=[A,U]V+U[A,V]$.
+
+A flag is a distinguished success qubit in a unitary preparation with
+probability $\mu$ of being one. Independent preparations use fresh
+registers on the same fixed input. The following calculation will also
+apply to the more general flags in \secref{sec:upperall}.
+
+\begin{lemma}[A centered probe with an invertible response]\label{lem:phaseprobe}
+For an integer $q\ge1$, set $M=2^{28}q$. There are two preparations
+with overlap
+\begin{equation}\label{eq:response}
+ a_q(\mu)=\E\!\left[e^{\ii q\widehat\mu}(1+\ii y-y^2)^q\right]
+ =e^{\ii q\mu}w_q(\mu),\qquad y=\mu-\widehat\mu ,
+\end{equation}
+where $\widehat\mu$ is the empirical mean of $M$ independent flags.
+Each preparation uses one group of $M$ flags and one fresh group of
+$q$ flags followed by the inverse preparation of the fresh group.
+The power series of $w_q$ satisfies
+\[
+  \|w_q-1\|_*<1/2,\qquad
+  \left\|\sum_{j\ge0}b_j\mu^j\right\|_*=\sum_{j\ge0}2^j|b_j|.
+\]
+If $0\le\mu(x)\le1$ and
+$\norm{[A,D_\mu]},\norm{[A,D_{a_q(\mu)}]}\le B$, then
+$\norm{[A,D_{\exp(\ii q\mu)}]}\le4B$.
+\end{lemma}
+\begin{proof}
+We use the centered probe from Higuchi \cite[proof of Lemma~5]{Higuchi}.
+Retain the preliminary flags and their records coherently, and compute
+$\widehat\mu$ into a control. Conditional on that value, let $\Pi$ be
+the fresh success projector, $L=\Pi-\widehat\mu I$, and use the known
+reflection
+\[
+ R=\begin{pmatrix} L & (I-L^2)^{1/2}\\ (I-L^2)^{1/2} & -L\end{pmatrix}.
+\]
+The blocks commute, so $R^*=R$ and $R^2=I$. If $U$ prepares a fresh
+flag from zero with the extra qubit zero, then
+$U^*RU\ket0=y\ket0+w$, where $w\perp\ket0$ and $\norm w^2=1-y^2$.
+Apply $U$, then $(I\pm\ii R)/\sqrt2$, then $U^*$, and on the minus
+branch reflect about $\ket0$. The two states are
+$((1\pm\ii y)\ket0+\ii w)/\sqrt2$. The inner product of the minus
+state with the plus state is
+$\big((1+\ii y)^2+1-y^2\big)/2=1+\ii y-y^2$.
+Take $q$ independent probes of the same sign and multiply the plus
+branch by $e^{\ii q\widehat\mu}$. Orthogonality of the retained records
+gives \eqref{eq:response}, with
+\[
+ w_q(\mu)=\E h(y)^q,\qquad h(z)=(1+\ii z-z^2)e^{-\ii z}.
+\]
+
+The norm $\|\cdot\|_*$ is submultiplicative by convolution. For a
+Bernoulli variable $X$ with mean $\mu$ let
+\[
+ g(z)=\E e^{z(\mu-X)}=(1-\mu)e^{\mu z}+\mu e^{(\mu-1)z}.
+\]
+Both $h$ and $g$ have constant coefficient one and linear coefficient
+zero. For $k\ge2$, the norm of the $z^k$ coefficient of $g$ is at most
+$(3\cdot2^k+2\cdot3^k)/k!\le5\cdot3^k/k!$. For $h$ its absolute value
+is $(k-1)^2/k!$, also within this bound. For either series the sum of
+coefficient norms multiplied by the corresponding powers of $R\ge0$
+is at most
+\[
+                 1+5(e^{3R}-1-3R)\le e^{512R^2}.
+\]
+For $R\le1$ use $e^{3R}-1-3R\le(9/2)e^3R^2$ and $1+x\le e^x$.
+For $R\ge1$ the left side is at most $6e^{3R}$.
+
+By independence $\E e^{zy}=g(z/M)^M$. Thus $h(z)^q$ and this
+moment series have majorants $e^{512qR^2}$ and $e^{512R^2/M}$,
+respectively. Each coefficient is bounded by its majorant divided by
+$R^k$. Choosing $R^2=k/(1024q)$ and $R^2=Mk/1024$, respectively, yields
+\[
+ |[z^k]h(z)^q|\le(1024e q/k)^{k/2},\qquad
+ \|\E y^k\|_*\le k!(1024e/(Mk))^{k/2}\quad(k\ge1).
+\]
+The product is at most $(1024e\sqrt{q/M})^k\le4^{-k}$ by $k!\le k^k$.
+Hence the series for $\E h(y)^q$ converges absolutely in this norm
+and $\|w_q-1\|_*\le\sum_{k\ge1}4^{-k}=1/3$. Its pointwise identity
+on $[0,1]$ follows by expanding each of the finitely many possible
+preliminary outcomes.
+
+The geometric series in $1-w_q$ gives $\|1/w_q\|_*\le2$. For
+$\norm{D_\mu}\le1$ the commutator of $D_\mu^j$ has norm at most $jB$
+by telescoping. Since $j\le2^j$, the commutator of $D_{1/w_q}$ has
+norm at most $2B$. Finally $|a_q|\le1$ by its overlap representation
+and $\norm{D_{1/w_q}}\le2$. The product
+$D_{a_q}D_{1/w_q}=D_{\exp(\ii q\mu)}$ gives the claimed $4B$.
+\end{proof}
+
+\begin{lemma}[Phase estimate]\label{lem:phase}
+If $A$ is Hermitian and obeys the width-$q$ masks, then for real
+coefficients $\theta_i$,
+\begin{equation}\label{eq:phase}
+ \left\|[A,D_{\exp(\ii\sum_i\theta_i x_i)}]\right\|
+ \le C\left(1+q^{-1}\sum_i|\theta_i|\right).
+\end{equation}
+The same estimate holds for a product of unitaries on separate auxiliary
+spaces with the $i$th unitary selected by $x_i$, replacing $A$ by
+$A\otimes I$ and $|\theta_i|$ by a bound on the absolute eigenangles
+of the relative unitary.
+\end{lemma}
+\begin{proof}
+First suppose $\sum_i|\theta_i|\le q$. Complement the bits with
+negative coefficients, introducing a constant phase, and give any
+unused weight to a known zero. Dividing weights by $q$ yields a
+distribution on literals with mean $\mu(x)$. A coherent draw, retaining
+its label, prepares a flag of mean $\mu$ in one bit query. Singleton
+masks give $\norm{[A,D_\mu]}\le2$ by linearity, using
+$x_i=(1-(-1)^{x_i})/2$. Each preparation in
+Lemma~\ref{lem:phaseprobe} uses $M/q+2$ width-$q$ rounds. The diagonal
+overlap $D_{a_q(\mu)}$ is the zero-workspace compression of the plus
+preparation followed by the inverse minus preparation, controlled by
+the input register. This compression intertwines $A$ with $A\otimes I$.
+Each query costs at most two in commutator norm and free operations
+commute. Thus the commutator of the overlap is bounded by an absolute
+constant. The lemma proves the claim for normalized weights. For larger
+total weight divide all angles by $\ceil{\sum_i|\theta_i|/q}$ and
+telescope the corresponding power.
+
+For a choice between $U_{i,0}$ and $U_{i,1}$ factor out $U_{i,0}$,
+which is independent of the input. Diagonalize $U_{i,0}^*U_{i,1}$
+in its own space. In the product eigenbasis the remaining operator
+is a direct sum of the scalar phases just treated.
+\end{proof}
+
+
+\subsection{Lifting an adversary through search blocks}
+Use an optimal outer adversary $A$ at width $q$. On each raw block keep
+only zero and the $m$ singletons. Write $u$ for the uniform unit vector
+on the singleton space $\mathbb C^m$, and let $V_0$ send the zero-input
+basis vector to $u$, while $V_1$ is the identity on singleton labels.
+On the fiber with logical input $x$ set
+\[
+ V:\xi\longmapsto\ket x\otimes\left(\bigotimes_i V_{x_i}\right)\xi,
+ \qquad B=A\otimes I,\qquad K=V^*BV.
+\]
+As in \eqref{eq:lift}, $\norm K=\norm A$ by taking the singleton
+vector $u$ in each one-fiber. This is a real symmetric adversary
+supported on opposite composed outputs. It may be extended by zeros to
+the full domain.
+
+Fix a batch of at most $p$ raw bits. For a subset of the batch let $P$
+be its parity sign on raw inputs. On singleton labels in block $i$ it
+is a diagonal sign $P_i$ with $s_i$ negative entries, where
+$\sum_i s_i\le p$. On the zero symbol the sign is one.
+Conjugating $K$ by $P$ amounts to replacing the embeddings by
+$V'_0(1)=P_i u$ and $V'_1=I$ in that block. Indeed the embeddings
+after applying the raw sign are $u$ and $P_i$ respectively, and a
+common change of basis $P_i$ cancels from their Gram matrix.
+Choose a rotation taking $u$ to $P_i u$ in their real plane. Its
+angle is
+\[
+ \arccos(1-2s_i/m)=2\arcsin\sqrt{s_i/m}\le\pi\sqrt{s_i/m}
+\]
+by convexity of $\arcsin$ on $[0,1]$. Use the identity for $s_i=0$
+and a sign on the line in the antipodal case. Apply this rotation on
+the zero symbol and the identity on the one symbol. For the product
+$U$ of these controlled rotations,
+\begin{equation}\label{eq:rotate}
+ PKP-K=V^*(U^*BU-B)V .
+\end{equation}
+Since $\sum_i\sqrt{s_i}\le\sum_i s_i\le p$, Lemma~\ref{lem:phase}
+bounds the right side by $O(1+p/(q\sqrt m))$ in norm.
+
+For any batch $I$, averaging $PKP$ uniformly over the parity signs of
+subsets of $I$ keeps an entry precisely if its two inputs agree on all
+of $I$. A differing bit pairs each subset with one of opposite sign.
+Thus
+\begin{equation}\label{eq:pinch}
+ K\odot\Delta_I=K-\E_P PKP .
+\end{equation}
+Rescale $K$ by the preceding bound and use Theorem~\ref{th:adv} to
+obtain \eqref{eq:orany}. In particular $m=p$, $q=\ceil{\sqrt p}$
+gives $Q_p(f\circ\OR_p)=\Omega(Q_{\ceil{\sqrt p}}(f))$.
+
+\subsection{Removing the additive constant for long blocks}
+Assume $m>p$ and put $q=\ceil{\sqrt p}$, $\eps=\sqrt{p/m}$.
+The estimate above still contains an additive constant. To obtain
+\eqref{eq:orlong} we need the change \emph{after compression} in
+\eqref{eq:rotate} to be $O(\eps)$.
+
+Write $U=e^{\ii\eps H}$ where $H$ is a sum of zero-controlled
+Hermitian generators on separate auxiliary spaces, with norms bounded
+by $a_i=\pi\sqrt{s_i/p}$. Here $\sum_i a_i\le\pi q$ and
+$\sum_i a_i^2\le\pi^2$. There are no antipodal rotations. In the real
+plane of a nontrivial rotation we use its real skew-symmetric generator
+divided by $\ii\eps$, extended by zero on the orthogonal complement.
+Its expectation in $u$ is zero. Lemma~\ref{lem:phase} gives
+\begin{equation}\label{eq:Hphase}
+                  \norm{[B,e^{\ii\xi H}]}\le C(1+|\xi|)
+                      \qquad(\xi\in\mathbb R).
+\end{equation}
+In applying the lemma, eigenangles can always be reduced to principal
+values without increasing their absolute values.
+
+On the range of $V$ we also have a spectral tail bound
+\begin{equation}\label{eq:tails}
+             \norm{\id[|H|\ge t]V}\le\sqrt2\,e^{-t^2/(4\pi^2)}
+                      \qquad(t\ge0).
+\end{equation}
+Indeed, in each logical fiber only zero symbols contribute and their
+registers are a fixed product of copies of $u$, even if the singleton
+registers are entangled. The spectral law in that fiber is therefore
+a sum of independent centered variables in $[-a_i,a_i]$. Convexity
+bounds $\E e^{\lambda X_i}$ by the mean of the endpoint values,
+$\cosh(\lambda a_i)\le e^{\lambda^2a_i^2/2}$ by power series. Multiply
+and use $\lambda=\pm t/\pi^2$ for the two tails. Taking square roots
+and summing squared norms over orthogonal logical fibers gives
+\eqref{eq:tails}.
+
+We localize $H$ to bounded spectral intervals. Let $\psi$ be the
+fourfold convolution of $\id_{[-1/2,1/2]}$ with itself, and put
+$\phi_j(t)=t\psi(t-j)$ for $j\in\mathbb Z$. The translates of $\psi$
+sum to one by convolving the almost everywhere unit-interval tiling
+with three more unit-mass factors and using continuity. Thus
+$\sum_j\phi_j(t)=t$, with each summand supported in $[j-2,j+2]$.
+We claim
+\begin{equation}\label{eq:localized}
+                 \norm{[B,\phi_j(H)]}\le C'(1+|j|).
+\end{equation}
+With transform $\widehat\psi(\xi)=\int e^{-\ii\xi t}\psi(t)\,\mathrm dt$,
+direct integration and convolution give
+$\widehat\psi(\xi)=(\sin(\xi/2)/(\xi/2))^4$. Both this function and
+its derivative are $O((1+|\xi|)^{-4})$. Hence
+$\widehat\phi_j(\xi)=\ii\,\partial_\xi(e^{-\ii j\xi}\widehat\psi(\xi))$
+is bounded by $C(1+|j|)(1+|\xi|)^{-4}$. Integrating
+\eqref{eq:Hphase} against $|\widehat\phi_j|/(2\pi)$ gives
+\eqref{eq:localized} by scalar Fourier inversion on each eigenvalue.
+For completeness, insert $e^{-\eta\xi^2}$ into the inverse integral.
+The resulting convolution kernel is
+$(4\pi\eta)^{-1/2}e^{-t^2/(4\eta)}$, obtained by integrating by parts
+to get the differential equation $K'(t)=-tK(t)/(2\eta)$ and evaluating
+the Gaussian integral at zero by squaring and using polar coordinates.
+This kernel has mass one and vanishing mass outside each neighborhood
+of zero as $\eta\downarrow0$. Continuity of $\phi_j$ and absolute
+integrability of its transform prove the asserted inversion.
+
+Let $E_j=\id[H\in[j-2,j+2]]$, $C_j=[B,\phi_j(H)]$ and
+$V_z=e^{\ii zH}V$ for real $z$. Since $(I-E_j)C_j(I-E_j)=0$,
+\[
+ C_j=E_jC_j+(I-E_j)C_jE_j,\qquad
+ \norm{V_z^*C_jV_z}\le2\norm{E_jV}\,\norm{C_j}.
+\]
+Use \eqref{eq:tails} with $t=\max(0,|j|-2)$ and
+\eqref{eq:localized}. The resulting series over $j$ converges to an
+absolute bound independent of $z$. Since $\sum_j\phi_j(H)=H$, it
+bounds $\norm{V_z^*[B,H]V_z}$. Now integrate
+\[
+             \frac{\mathrm d}{\mathrm dz}(V_z^*BV_z)
+                         =\ii V_z^*[B,H]V_z
+\]
+from zero to $\eps$. Each compressed change in \eqref{eq:rotate} has
+norm $O(\eps)$. Average by \eqref{eq:pinch}, rescale the adversary by
+a constant times $1/\eps$, and use Theorem~\ref{th:adv}. This proves
+\eqref{eq:orlong}. The localization step uses only the phase estimate
+and the centered spectral tails of this embedding. Such centering is
+not automatic for a general inner adversary.
+
+\begin{proof}[Conclusion of Theorem~\ref{th:allOR}]
+If $m\le p$, use $q=\ceil{p/\sqrt m}$ in \eqref{eq:orany} and the
+same split in $S_p$. Its inner width is at least $\sqrt m/2$, so
+the inner cost is $O(m^{1/4})$. If $m\ge p$, use $q=\ceil{\sqrt p}$
+in both places. The split costs $O(Q_q(f)\sqrt{m/\sqrt p})$ and
+\eqref{eq:orlong} supplies the factor $\sqrt{m/p}$ in the denominator.
+The case $m=p$ follows already from \eqref{eq:orany}. Finally,
+complementing raw inputs and replacing $f(x)$ by $f(\id-x)$ transfers
+the estimates to AND, since bit complementation preserves every depth.
+\end{proof}
+
+
+\section{Monotonicity and product lower bounds}\label{sec:monotone}
+The XOR in the basic example makes the two restrictions transparent.
+Neither a nonmonotone outer function nor a nonmonotone inner function
+is necessary. We first show this, then compare a general deterministic
+lower bound with a quantum bound under an additional hypothesis on
+the outer adversary.
+
+\subsection{A monotone pair}
+Fix a deterministic binary decision tree for a total Boolean function
+$u$. Replace every input bit by two coordinates. Whenever the tree
+visits this bit, decode $01$ as zero and $10$ as one. On $00$ return
+zero immediately and on $11$ return one immediately. Write $u^\uparrow$
+for the resulting function, which depends on the chosen tree.
+It is total and monotone. For coordinatewise ordered inputs follow
+their common execution until the first distinct pair read. Either the
+smaller pair is $00$ or the larger pair is $11$, since $01$ and $10$
+are incomparable. This proves the order of the answers even when
+the other execution continues. On the valid slice each coordinate
+is the original bit or its complement, so $Q_q(u^\uparrow)\ge Q_q(u)$
+for all $q$. The fixed tree can be run with at most twice as many
+deterministic bit reads.
+
+\begin{theorem}[Monotone separation]\label{th:monotone}
+For all $p\ge2^{60}$ there are monotone total Boolean functions of
+polynomial arity, with at most $p$ inner bits, having
+$S_p=\Theta(p)$ and $T_p=\Theta(\sqrt p\log p)$ simultaneously for
+the four measures of Theorem~\ref{th:simul}.
+\end{theorem}
+\begin{proof}
+Keep $h,b,k$ from \eqref{eq:strong} and $b_0$ from \eqref{eq:binary}.
+Use $W=\floor{p/(4kh)}$, $L=kW$. Then
+$p/(4kh)\ge\sqrt p/(2176\log(2p))>1025$ throughout this range,
+and \eqref{eq:dparam} holds as before. In particular
+$p/(8h)\le L\le p/(4h)$. Apply the two-coordinate construction to
+the path-following trees for $C_h$ and $G_{h,W,b}$, taking bits in
+their natural order within a step. Set
+\[
+ f^\uparrow=\mathsf{MAJ}_p\wedge C_h^\uparrow,\qquad
+ g^\uparrow=G_{h,W,b}^\uparrow,
+\]
+with disjoint operands and majority threshold $a=\ceil{p/2}$.
+The inner arity is $4hL\le p$. Fixing a one-input to either outer
+operand exposes the other.
+
+For majority take the incidence matrix on Hamming neighbors of weights
+$a-1$ and $a$, together with its transpose in the opposite block.
+The two degrees are $p-a+1$ and $a$. The norm is
+$\sqrt{(p-a+1)a}\ge p/2$, attained on constant unit vectors on the
+two sides. For the upper bound, a nonnegative matrix of row sums at
+most $R$ and column sums at most $C$ has norm at most $\sqrt{RC}$,
+by applying weighted Cauchy--Schwarz in each row and summing. Each
+width-$q$ mask leaves both sums at most $q$. Theorem~\ref{th:adv}
+therefore gives $Q_q(\mathsf{MAJ}_p)=\Omega(p/q)$.
+
+For $r=\ceil{p/q}$ the product is at least a constant times
+$\max\{p/q,h\}h/(1+8192h/q)$ by the two valid-slice projections and
+\eqref{eq:G}. Splitting at $q=h$ as in Theorem~\ref{th:simul} gives
+$\Omega(p)$. The endpoint $q=1$ costs $O(p)$ deterministically.
+To evaluate the composition, run the chosen narrow trees on the
+$p$ majority blocks in parallel, then use full-width inner reads for
+each coordinate visited by the encoded path tree. The deterministic
+depth is $O(hk+hb_0)$. Conversely the majority restriction gives
+$Q_1(f^\uparrow)=\Omega(p)$ and the bank projection through the valid
+slice gives $Q_1(g^\uparrow)=\Omega(hk)$. Equation~\eqref{eq:lower}
+forces $\Omega(hk)$ rounds. This proves all four claims.
+\end{proof}
+
+The same monotone outer function with inner $\OR_p$ also gives an
+elementary quantum disproof. Its two restrictions force
+$S_p=\Omega(p^{3/4})$ as in Theorem~\ref{th:basic}. Run the verified
+searches of that theorem for the majority inputs and use two full
+OR reads per visited binary pointer bit. This costs
+$O(\sqrt p\log(2p))$ rounds with error at most $1/3$.
+
+\subsection{A deterministic ceiling independent of depth}
+\begin{theorem}[Deterministic product bound]\label{th:det}
+For nonconstant total Boolean functions,
+\[
+ D_p(f\circ g)=\Omega(D_p(f)D_p(g)),\qquad
+ \frac{\min_{1\le q\le p}D_q(f)D_{\ceil{p/q}}(g)}
+      {D_p(f\circ g)}=O(\sqrt p).
+\]
+\end{theorem}
+\begin{proof}
+Write $d=D_p(g)$, $T=D_p(f\circ g)$. Consider a restricted inner
+problem of deterministic depth $d'>0$. For any prescribed batch,
+some consistent reply leaves depth at least $d'-1$, since otherwise
+that batch followed by optimal continuations would give a shorter tree.
+An adversary can therefore preserve both possible outputs through the
+first $d-1$ nonempty batches to a block. All replies depend only on the
+transcript. If $d=1$ the first assertion follows by restriction.
+
+Otherwise let $w=\floor{d/2}$ and divide the $T$ raw rounds into windows
+of at most $w$ rounds. Simulate an optimal deterministic raw algorithm
+on a logical input to $f$. At the start of a window read the logical
+bits of all uncommitted blocks that have received at least $d-w$
+nonempty batches. Commit each such block to any preimage consistent
+with its transcript and the newly read bit. This is possible inductively.
+At the preceding boundary an uncommitted block remaining after
+commitments had at most $d-w-1$ batches, and it then received at most
+$w$ more. In the first window every block starts at zero batches.
+
+Within the window use the fixed preimages on committed blocks and
+the depth-preserving replies elsewhere. Uncommitted blocks still admit
+both outputs at its end. Thus even if the algorithm halts in this
+window, the simulated transcript extends to a raw input realizing all
+the actual logical bits. Its output must equal $f$ of that input.
+The total number of commitments is at most $pT/(d-w)$, since each
+charged batch uses at least one slot. Grouping logical queries at each
+boundary into batches of $p$ costs in total at most
+\[
+                    T/(d-w)+\ceil{T/w}=O(T/d)
+\]
+logical rounds, using $T\ge d$ by restriction and $w\ge d/3$.
+This proves the first assertion.
+
+Sequentially, defer the logical query in each block until its
+$D_1(g)$th raw query and then commit in the same manner. On some
+logical input at least $D_1(f)$ commitments are necessary, so
+$pT\ge D_1(f\circ g)\ge D_1(f)D_1(g)$. Multiplying the two endpoint
+estimates for the deterministic split and using both product bounds
+proves the second assertion.
+\end{proof}
+The deterministic ratio is $\Theta(\sqrt p/\log p)$ in
+Theorem~\ref{th:simul} and $O(\sqrt p)$ in general by Theorem~\ref{th:det}.
+The simulation counts nonempty batches on a classical transcript.
+Measuring which blocks occur in a quantum batch could disturb later interference.
+
+\subsection{A quantum criterion using nearby input pairs}
+\begin{proposition}\label{prop:nearby}
+Suppose a nonnegative feasible outer adversary $A$ at width $p$ has
+$\norm A\ge c Q_p(f)$ and is supported on pairs differing in at most
+$k$ coordinates. For any nonconstant Boolean inner function $g$,
+\[
+ Q_p(f\circ g)=\Omega\big(Q_p(f)Q_p(g)/k\big)
+\]
+with a constant depending only on $c$. For constant $k$ this implies
+$S_p/T_p=O(\sqrt p)$ with no depth condition on $g$.
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:lift} with the inner adversary normalized at width $p$.
+For a raw batch, retain only the entries agreeing on that batch.
+This operation, called pinching here, is averaging sign conjugations
+as in \eqref{eq:pinch}. On a rectangular factor use the corresponding
+left and right signs, so the operation still contracts the norm.
+It leaves identity factors unchanged. In an opposite-symbol factor
+it replaces the original contraction by one at distance at most
+$1/\adv_p(g)$, by the inner mask for the selected positions.
+
+In a given pair of logical fibers, telescope the difference of the
+two tensor products. At most $k$ factors change on the support of $A$,
+and none change when the logical inputs agree on the set $I$ of
+touched blocks. Thus the scalar matrix of block norms of the difference
+is entrywise bounded by
+$(k/\adv_p(g))(A\odot\Delta_I)$. An operator matrix is bounded in
+norm by the matrix of its block norms, by applying the latter to the
+vector of component norms. Entrywise domination preserves this bound
+for nonnegative matrices by taking absolute values of test vectors.
+Since $|I|\le p$, the raw masked norm is at most $k/\adv_p(g)$.
+Rescaling and applying Theorem~\ref{th:adv} proves the product bound.
+Combine it with \eqref{eq:lower} and the two endpoint splits.
+\end{proof}
+
+Parity and majority satisfy the criterion with $k=1$. For parity the
+cube adjacency has norm the arity by regularity and a width-$p$ mask
+leaves degree at most $p$. For majority use the incidence calculation
+above. These bounds match the read-all upper bound within constants
+when the arity is at least $p$, and a single edge suffices otherwise.
+Taking entrywise magnitudes of an arbitrary signed adversary need not
+preserve the mask bounds, which explains the sign hypothesis.
+
+
+\section{The upper direction holds without a logarithm}\label{sec:upperall}
+Theorem~\ref{th:upper} avoids amplification over the outer depth.
+We now remove the remaining logarithm in the batch width. The main
+step is to control the sign of a sum of inner answers even when a
+bounded-error inner algorithm has a different bias on each input.
+
+\begin{theorem}[Uniform upper bound]\label{th:upperall}
+Let $f,g$ be Boolean functions, possibly with promises. The domain of
+their composition consists of tuples of legal inner inputs whose answer
+vector is legal for $f$. For $1\le q\le p$,
+\begin{equation}\label{eq:bestupper}
+ T_p(f,g)\le C Q_q(f)Q_{\ceil{p/q}}(g),\qquad T_p(f,g)\le C S_p(f,g)
+\end{equation}
+with an absolute constant $C$.
+\end{theorem}
+
+We use a bounded random variable whose expectation removes the bias
+of the inner computation exactly. Its preparation uses a variable
+number of copies. The second moment of this number will bound an
+operator norm on the subspace actually reached. All limits will be
+taken in inequalities for fixed finite matrices. The algorithm that
+finally computes the composition has bounded worst-case depth.
+
+\subsection{Producing an affine mean on the two acceptance intervals}
+\begin{lemma}\label{lem:debias}
+Let $a$ be the acceptance probability of a Boolean algorithm with
+error at most $1/3$, and let $b$ be the true answer. There is an
+absolute $L>1$ such that for every $0\le\beta\le1$ a sequence of
+finite flag preparations has means converging uniformly on legal
+inputs to $1/2+\beta b/(4L)$. In each preparation a label chosen
+independently of the input specifies a number $N$ of independent
+copies of the algorithm. The second moment $\E N^2$ is bounded by
+an absolute constant, uniformly over the sequence.
+\end{lemma}
+\begin{proof}
+Choose a fixed smooth function $F:[0,1]\to[0,1]$ equal to zero
+on $[0,1/3]$ and one on $[2/3,1]$. For example integrate
+$\exp(-1/((x-1/3)(2/3-x)))$ on the middle interval from its left
+endpoint, normalizing the total integral to one. The integrand and
+all its derivatives tend to zero at both endpoints since exponential
+decay dominates each power of the inverse distance.
+
+For $T_j(\cos v)=\cos(jv)$ expand
+\begin{equation}\label{eq:cheb}
+ F(a)=\sum_{j\ge0}c_jT_j(2a-1),\qquad
+ |c_j|=O((1+j)^{-20}).
+\end{equation}
+Indeed $F((1+\cos v)/2)$ is smooth, even and periodic. Integrating
+its cosine coefficients by parts twenty times gives the bound, with
+boundary terms canceling on a full period. To see equality, the
+arithmetic means of the Fourier partial sums are convolutions in
+normalized circle measure with
+$m^{-1}|\sum_{k=0}^{m-1}e^{\ii kv}|^2$, by expanding the square.
+These nonnegative kernels have integral one and are $O(1/m)$ outside
+any fixed neighborhood of zero by the geometric formula. Uniform
+continuity gives uniform convergence of the means to the function,
+and absolute convergence gives the same limit for the series.
+
+For $N_j=64(1+j)^6$, consider the Bernstein averaging operator
+\[
+        (\mathcal B_N u)(a)=\E_{K\sim{\rm Bin}(N,a)}u(K/N)
+\]
+on polynomials of degree at most $j$, with $N=N_j$. It preserves
+that space because falling factorials $(K)_l$ have expectations
+$(N)_l a^l$, by counting ordered distinct successful trials, and
+ordinary powers are linear combinations of falling factorials of no
+higher degree. A polynomial of degree at most $j$ and uniform norm at
+most one on $[0,1]$ has shifted Chebyshev coefficients of modulus at
+most two by the cosine integral. The expansion stops at $j$, since
+powers of $\cos v$ have no higher frequencies. Each shifted $T_k$ has
+derivative bounded by $2k^2$, by differentiating with $2a-1=\cos v$
+and using $|\sin(kv)|\le k|\sin v|$ from the addition formula, with
+continuity at the endpoints. It follows that
+$\norm{u'}_\infty\le4(j+1)^3$. The mean absolute deviation of $K/N$
+is at most $1/(2\sqrt N)$ by its variance. Therefore
+\[
+ \norm{I-\mathcal B_{N_j}}_{\infty\to\infty}\le1/4,\qquad
+ u_j=\mathcal B_{N_j}^{-1}\big[T_j(2\,\cdot-1)\big],\qquad
+ \norm{u_j}_\infty\le 4/3<2 ,
+\]
+where the inverse is the norm-convergent geometric series.
+
+Set $L=1+\sum_j|c_j|$. For a finite cutoff $J_0$ choose
+$j\le J_0$ with probability $|c_j|/L$ and assign the remaining mass
+to a null choice. On label $j$ use $N_j$ copies and let $K$ count
+their accepting answers. Prepare a flag of conditional probability
+\[
+               \frac12+\frac{\beta\,\operatorname{sgn}(c_j)}4
+                              u_j(K/N_j).
+\]
+This lies in $[0,1]$. On the null choice use a fair flag and no copies.
+The mean is $1/2+\beta\sum_{j\le J_0}c_jT_j(2a-1)/(4L)$ and tends
+uniformly to $1/2+\beta F(a)/(4L)$. The error guarantee gives $F(a)=b$.
+Finally $\E N^2\le L^{-1}\sum_j|c_j|N_j^2<\infty$ by
+\eqref{eq:cheb}. Label superpositions with square-root amplitudes,
+coherent counts and conditional rotations implement these distributions
+unitarily, keeping labels and work registers.
+\end{proof}
+
+\subsection{A commutator bound for a parity of inner answers}
+We prove a slightly more general form allowing more blocks than query
+slots. This will handle the full vector of independent answers.
+
+\begin{lemma}\label{lem:innersign}
+Let $q,p\ge1$, $r=\ceil{p/q}$ and $D=Q_r(g)$. For any Hermitian $A$
+on legal raw inputs obeying the width-$p$ masks, and any set $I$ of
+at most $q$ blocks, put $\sigma_I(x)=(-1)^{\sum_{i\in I}g(x^i)}$.
+Then
+\begin{equation}\label{eq:innercomm}
+            \norm{[A,D_{\sigma_I}]}\le C D\max\{1,q/p\}.
+\end{equation}
+The same bound applies to $\norm{A\odot\Delta_{g,I}}$ for
+$\Delta_{g,I}(x,y)=\id[\bar x_I\ne\bar y_I]$.
+\end{lemma}
+\begin{proof}
+A constant $g$ is immediate. Assume $D\ge1$ and write
+$\kappa=\max\{1,q/p\}$. Pad $I$ to $q$ positions with known zero
+answers and choose one of the positions uniformly. On that position
+use Lemma~\ref{lem:debias} for an optimal width-$r$ algorithm, or
+the constant zero algorithm on a padded position. For fixed $\beta$
+the resulting mean $\mu_{J_0}(x)$ tends to
+\begin{equation}\label{eq:affine}
+             \mu(x)=\frac12+\frac{\beta}{4Lq}
+                                 \sum_{i\in I}g(x^i).
+\end{equation}
+
+\emph{Cost on the reached subspace.}
+For $b$ simultaneous flags take $b=1,q$ or $2^{28}q$. A label $\lambda$
+specifies all positions and copy counts $N_1,\ldots,N_b$, with sum
+$K_\lambda$. It does not include any output record. After this label
+is fixed, each layer of all chosen copies can be split into batches of
+$p$ slots, with idle or known queries padded. The fixed-label unitary
+$W_\lambda$ after label preparation needs at most
+\[
+ D\ceil{rK_\lambda/p}
+       \le D\kappa(1+2K_\lambda/q)
+\]
+rounds, using $r\le2p/q$ for $q\le p$ and $r=1$ otherwise. This also
+bounds the inverse cost. Thus the commutator of either unitary with
+$A\otimes I$ has norm at most twice the right side.
+
+Set $W=\bigoplus_\lambda W_\lambda$, controlled by the labels.
+Let $V$ denote the input-controlled isometry of the actual computation
+up to this use of $W$. Suppose the probability of each label is its
+initial probability $p_\lambda$ on every basis input. Since the input
+register is retained, for \emph{every} input-space vector $v$ the
+component of $Vv$ on this label has squared norm $p_\lambda\norm v^2$.
+The commutator is block diagonal in the labels. Consequently
+\begin{align}
+ \norm{[A\otimes I,W]Vv}^2
+ &\le 4D^2\kappa^2\sum_\lambda p_\lambda(1+2K_\lambda/q)^2\norm v^2
+ \nonumber\\
+ &\le C D^2\kappa^2\norm v^2 .\label{eq:second}
+\end{align}
+Indeed $K_\lambda^2\le b\sum_iN_i^2$, every second moment is bounded
+and $b/q\le2^{28}$. The same estimate holds at an inverse use when
+its actual prefix has the stated label probabilities.
+
+\emph{Checking the prefixes.}
+Use the finite preparation in Lemma~\ref{lem:phaseprobe}. The initial
+label preparation $L_0$ for a group is free, and the full preparation
+has order $WL_0$. The preliminary flags are kept. Each subsequent
+fresh group starts with independent labels. In the fresh probe,
+between $W$ and its inverse the controlled reflection acts on the
+success flag and an extra qubit using the preliminary mean, leaving the
+label untouched. In particular, $W$ and this reflection preserve the
+norm in each label subspace, also when the preliminary registers are
+in superposition. The inverse has order $L_0^*W^*$, so the free
+inverse label preparation occurs only \emph{after} the costly inverse.
+The reflection about the initial state is later still.
+Thus \eqref{eq:second} applies at every forward and inverse use.
+
+\emph{From preparations to an exact sign.}
+Let $S_\pm$ be the two isometries from input space to input and
+workspace for the overlap. Telescope
+$(A\otimes I)S_\pm-S_\pm A$ through the product of unitaries.
+Each summand has the genuine prefix on the right of its commutator
+and a norm-one suffix on the left. Free operations contribute zero.
+There are only three costly groups, counting the inverse, so
+\eqref{eq:second} gives norm $O(D\kappa)$. In the overlap
+$S_-^*S_+=D_{a_q(\mu_{J_0})}$ insert $S_-^*(A\otimes I)S_+$ between
+the two products defining the commutator. The two isometry bounds
+give $\norm{[A,D_{a_q(\mu_{J_0})}]}=O(D\kappa)$. The same argument
+with a single flag isometry $S$ and $S^*\Pi S=D_{\mu_{J_0}}$ applies
+because $\Pi$ acts only on workspace.
+
+Lemma~\ref{lem:phaseprobe} now gives
+$\norm{[A,D_{\exp(\ii q\mu_{J_0})}]}=O(D\kappa)$ uniformly in $J_0$.
+Pass to the limit on the finite input domain. Choose the fixed integer
+$l=\ceil{4\pi L}$ and use $\beta=4\pi L/l$. By \eqref{eq:affine},
+the $l$th power of the limiting phase is
+$e^{\ii lq/2}\sigma_I(x)$. Telescoping its $l$ factors gives
+\eqref{eq:innercomm}. Finally, average the sign conjugations for all
+subsets of $I$ as in \eqref{eq:pinch}, now on the inner answer vectors.
+This proves the mask statement.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{th:upperall}]
+Fix $q\le p$ and $r=\ceil{p/q}$, so $\kappa=1$. Take a feasible adversary $A$ for
+$f\circ g$ at width $p$. Take the optimal vectors in \eqref{eq:dual}
+for $f$ at width $q$, and define $V_I\ket x=\ket x\otimes v_{\bar x,I}$.
+Then
+\[
+ A=\sum_I V_I^*\big((A\odot\Delta_{g,I})\otimes I_{\rm work}\big)V_I,
+ \qquad \left\|\sum_I V_I^*V_I\right\|\le\adv_q(f).
+\]
+The identity holds entrywise on opposite outputs by the vector equations
+and elsewhere by the support of $A$. The norm bound is the diagonal
+budget of those vectors. Regard the sum as the compression by the column
+operator with components $V_I$ of a block diagonal operator.
+Lemma~\ref{lem:innersign} bounds the latter by $C Q_r(g)$. Thus
+$\adv_p(f\circ g)\le C Q_r(g)\adv_q(f)$. Apply Theorem~\ref{th:adv}
+and minimize over $q$. All uses of the inner algorithm were on legal
+blocks. Neither the limit in the proof nor the variable copy count is
+used as a stopping rule for the final algorithm.
+\end{proof}
+
+\subsection{Direct sums and outer functions of linear sequential cost}
+At $p=1$ the vector assertion is the sequential direct-sum theorem of
+Lee, Mittal, Reichardt, \v{S}palek and Szegedy
+\cite[Corollary~5.3, eq.~(5.1) in the full text]{LMRSS}.
+It gives $\Theta(tQ_1(u))$ queries at bounded joint error even for
+finite output alphabets. Buhrman, Newman, R{\"o}hrig and de Wolf
+\cite[Corollary~3]{BNRW} proved the Boolean upper bound by robust
+recovery. Ambainis, Childs, Le Gall and Tani \cite[\S3]{ACLT}
+proved a direct sum for the adversary bound. Blanchi \cite{Blanchi}
+studies finer sequential asymptotics for fixed $u$ as $t$ grows.
+
+Serializing each width-$p$ round costs at most $p$ queries. The
+sequential direct sum therefore gives $\Omega(tQ_1(u)/p)$ rounds
+for the vector, and sequential composition with parity
+\cite{Rei,LMRSS} gives the same lower bound for parity. This is sharp
+for $t\ge p$. For $t<p$ it can fall short. For example, if $p=t^2$
+and $u=\OR_p$, then $tQ_1(u)/p=\Theta(1)$ whereas
+$Q_t(u)=\Theta(\sqrt t)$ by \secref{sec:basic}.
+
+Our contribution is the uniform dependence on width. We prove the
+parallel lower bound with $Q_{\ceil{p/t}}(u)$ and a matching upper
+bound that keeps the probability of \emph{any} wrong coordinate at
+most $1/3$ without amplifying each copy separately.
+
+\begin{theorem}[Direct sum and parity]\label{th:direct}
+For a nonconstant Boolean function $u$ and $t,p\ge1$ put
+\[
+      \mathcal D_{p,t}(u)=\max\{1,t/p\}\,Q_{\ceil{p/t}}(u).
+\]
+On $t$ independent blocks, computing the entire vector of $u$-values
+with joint error at most $1/3$, or just its parity, takes
+$\Theta(\mathcal D_{p,t}(u))$ rounds. For any $t$-bit Boolean outer
+function $v$ with $Q_1(v)\ge c t$, where $c>0$ is fixed,
+\begin{equation}\label{eq:linearouter}
+ Q_p(v\circ u)=\Theta(S_p(v,u))=\Theta(\mathcal D_{p,t}(u)).
+\end{equation}
+The functions may have individual promises. The vector problem uses
+the full product of the inner domain.
+\end{theorem}
+\begin{proof}
+For the upper bound on $S_p(v,u)$ take $q=\min(t,p)$ and read every
+outer coordinate in $\ceil{t/q}$ rounds. Theorem~\ref{th:upperall}
+then bounds the composition.
+
+To obtain all outputs, put $y_i=u(x^i)$. For each fixed
+$s\in\F^t$ consider the Boolean function $s\cdot y$. If $A$ is a
+feasible adversary for this function, its conjugate by the output
+sign is $-A$, so its commutator with that sign has norm $2\norm A$.
+Lemma~\ref{lem:innersign} with $q=t$ and Theorem~\ref{th:adv} give
+a common $O(\mathcal D_{p,t}(u))$ depth bound for every $s$, also
+when $t>p$. Amplify to error $\eta\le1/100$ by a fixed number of
+repetitions. Pad the finitely many purified algorithms to a common
+depth, and control every free operation and query routing on $s$.
+This makes one controlled unitary, since each padded layer uses the
+same bit oracle.
+
+Start with a uniform superposition of $s$. Compute, apply a sign to
+the output and uncompute. For fixed $s$ the incorrect component just
+before the sign has norm at most $\sqrt\eta$. Hence the state after
+uncomputation differs from the ideal signed initial state by at most
+$2\sqrt\eta$. Orthogonal controls give the same bound on the whole
+superposition. Applying the Walsh transform recovers $\ket y$ in the
+ideal case, since $2^{-t}\sum_s(-1)^{s\cdot(y+y')}=\id[y=y']$.
+The actual probability of any wrong vector is at most $4\eta$. To use
+this as a clean approximate vector oracle, XOR the decoded register
+into a target and reverse the preparation. Replacing the prepared
+state by its ideal value before and after copying costs at most
+$4\sqrt\eta$ in norm, uniformly on each input fiber and hence on their
+orthogonal direct sum.
+
+For the lower bound set $r=\ceil{p/t}$ and use the lift
+\eqref{eq:lift} with an optimal width-one outer adversary and the
+inner adversary normalized at width $r$. Its norm is $\adv_1(v)$.
+For a batch of $s_i$ raw bits in block $i$, partition these bits into
+groups of at most $r$ within each block. Pinch the lifted matrix to
+agreement on each group in turn. In a single step on block $i$, the
+change is zero for equal logical symbols there. On the opposite-symbol
+factor the change has norm at most $1/\adv_r(u)$ by the width-$r$
+mask. Previous agreement filters on that factor commute entrywise
+with the new difference mask and can only contract its norm. The other
+factors are unchanged contractions with identity diagonal blocks.
+Use the compression argument of Lemma~\ref{lem:lower} with the outer
+singleton mask at $i$ and the rescaled changed cross block. Each step
+therefore costs at most $1/\adv_r(u)$ in operator norm.
+
+The telescoped difference is the full raw mask. For $t\le p$ the number
+of steps is at most $\sum_i\ceil{s_i/r}\le p/r+t\le2t$. For $t>p$
+it is at most $p$, since $r=1$. Rescaling the lift and applying
+Theorem~\ref{th:adv} gives
+\[
+ Q_p(v\circ u)=\Omega\left(
+            \frac{Q_1(v)Q_r(u)}{\min\{p,t\}}\right).
+\]
+This proves the lower bound in \eqref{eq:linearouter} and also the
+corresponding one for $S_p$ by Theorem~\ref{th:upperall}. Apply it to
+parity using Lemma~\ref{lem:basics}. Any correct vector yields a correct
+parity with no further queries, proving the remaining lower bound.
+\end{proof}
+
+For the path in Theorem~\ref{th:forced}, compute each row in
+$O(\mathcal D_{p,t}(u))$ rounds and the terminal bit at width $\ceil{p/t}$.
+Repeat each step $O(\log(2h))$ times and take a majority of whole
+answers, choosing arbitrarily if none has a strict majority. The estimate in
+Theorem~\ref{th:upper} and a union bound give total depth
+$O(h\mathcal D_{p,t}(u)\log(2h))$ for all $p,t$.
+
+\subsection{Shorter extremal examples}
+The parallel direct sum gives sharp gaps with $p$ parity bits and a
+path of height $\Theta(\sqrt p)$. The construction in \secref{sec:sharp}
+avoids the general composition theorem.
+
+\begin{corollary}\label{cor:short}
+With \eqref{eq:sharp} let $F_0=\PAR_p\oplus P_{h,12}$. Then
+\[
+ T_p(F_0,J)=\Theta(\sqrt p),\quad
+ T_p(F_0,\OR_p)=\Theta(\sqrt p),\quad
+ S_p(F_0,J)=\Theta(p),\quad S_p(F_0,\OR_p)=\Theta(p^{3/4}).
+\]
+\end{corollary}
+\begin{proof}
+The two restrictions and Lemmas~\ref{lem:basics} and~\ref{lem:validated}
+give $Q_q(F_0)=\Theta(\max\{p/q,h\})$ for $q\le p$. For $J$ multiply
+by the lower bound $\min\{h,q/32\}$ from Theorem~\ref{th:sharp}.
+For $q\le32h$ the product is $\Omega(p)$ by the first term, and
+otherwise by $h^2\ge p$. The split at one matches this. For $\OR_p$
+multiply by $\Theta(\sqrt q)$ and balance at $q=\ceil{p/h}$.
+
+For either inner function $g$, Theorem~\ref{th:direct} computes
+the parity in $\Theta(Q_1(g))=\Theta(h)$ rounds by
+Theorem~\ref{th:J} or Lemma~\ref{lem:basics}. The validated path takes
+$O(h)$ rounds by Lemma~\ref{lem:validated} and the clean full-width
+inner calls. Constant repetition reduces each error below $1/6$.
+The lower bounds follow by restriction to $F_0$.
+\end{proof}
+
+\clearpage
+\section{The optimal bound without depth restrictions}\label{sec:all}
+The endpoint argument in \secref{sec:general} loses a factor when both
+depths grow and neither function has much parallel speedup. A balanced
+split suffices for the full square-root bound.
+
+\begin{theorem}[Balanced product lower bound]\label{th:all}
+Let $r=\ceil{\sqrt p}$. For nonconstant Boolean $f,g$, including
+functions with promises, one has
+\begin{equation}\label{eq:balanced}
+ T_p(f,g)\ge\frac{c\,Q_r(f)Q_r(g)}{\sqrt p} .
+\end{equation}
+In particular,
+\begin{equation}\label{eq:range}
+ \frac{S_p(f,g)}{C\sqrt p}\le T_p(f,g)\le C S_p(f,g)
+\end{equation}
+with an absolute constant $C$.
+\end{theorem}
+
+Write $D=Q_r(g)$. A raw batch can change the signs on $p$ distinct
+factors of the lift \eqref{eq:lift}. Charging $O(1/D)$ for each block
+separately would cost $O(p/D)$. We need a total charge $O(\sqrt p/D)$.
+For moderate $D$ we can afford the additive constant in
+Lemma~\ref{lem:phase}. For larger $D$ even a constant can be too
+expensive. We will arrange that most of each change points out of the
+embedded space, so that squared norms add. Rotations within those
+spaces could instead add coherently across the blocks.
+
+\subsection{A bound using the sequential inner cost}
+Let $E_b$ be the space with basis indexed by $g^{-1}(b)$, $b=0,1$.
+In the lift \eqref{eq:lift} we allow any contraction $C:E_1\to E_0$
+as the cross block, using $C^*$ in the reverse direction. The
+compression argument with adjoints shows that the norm of the lift
+equals $\norm A$ for $\norm C=1$, where $A$ is the outer adversary.
+It also gives a local estimate. If the cross block at a single site
+$i$ changes by $L$, the lift changes in norm by at most $\norm L$.
+For $\norm L>0$, divide the difference by $\norm L$ and use the
+compression with outer matrix $A\odot\Delta_{\{i\}}$ and cross block
+$L/\norm L$ there. All other sites may have arbitrary contractions.
+
+Complex Hermitian witnesses are allowed. Conjugate by diagonal phases
+to make an eigenvector of maximal absolute eigenvalue real. Entrywise
+real part now preserves that Rayleigh quotient and cannot increase a
+real masked norm, by averaging with the complex conjugate. Thus the
+bounds transfer to \eqref{eq:adv}.
+
+\begin{proposition}\label{prop:moderate}
+For all positive integers $p,q$ and the functions of Theorem~\ref{th:all},
+\begin{equation}\label{eq:moderate}
+                    T_p(f,g)\ge c\,\frac{Q_q(f)}{1+p/(qQ_1(g))}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take an optimal width-$q$ outer adversary $A$ and divide an optimal
+width-one inner adversary by $\adv_1(g)$ to obtain a symmetric matrix
+$B$ of norm one. Let $e_b:E_b\to E_0\oplus E_1$ be the coordinate
+inclusions. Use the embeddings
+\[
+                   V_0=e_0,\qquad V_1=e^{\ii\pi B/2}e_1 .
+\]
+Even powers of $B$ have zero cross block. Thus $V_0^*V_1$ is the
+cross block of $\ii\sin(\pi B/2)$, of norm one since on a matched
+unit singular pair $B$ interchanges the two vectors. The lift $K$
+has norm $\norm A$.
+
+For a sign given by a subset of a raw batch, let $P_i$ be its parity
+sign on block $i$ and $s_i$ the number of selected positions there.
+Conjugation of $K$ replaces $B$ by $P_iBP_i$ at that site, since
+$P_i$ preserves the two classes. Telescoping its singleton signs gives
+$\norm{P_iBP_i-B}\le2s_i/\adv_1(g)$. We obtain the new second embedding
+from $V_1$ by applying
+\[
+         U_i=e^{\ii\pi P_iBP_i/2}e^{-\ii\pi B/2}.
+\]
+Scaling both exponents by $t$ and differentiating puts
+$\ii\pi(P_iBP_i-B)/2$ between two unitaries. Integrating from zero
+to one gives $\norm{U_i-I}\le\pi s_i/\adv_1(g)$. Each principal
+eigenangle has magnitude at most $(\pi/2)\norm{U_i-I}$ by the chord
+bound for sine. Apply these rotations controlled on the logical one
+symbols. The sum of angle bounds is $O(p/Q_1(g))$ by
+Theorem~\ref{th:adv}. As in \eqref{eq:rotate} the change of the lift
+is a compression of a unitary conjugation difference. The product
+form of Lemma~\ref{lem:phase} bounds its norm by
+$O(1+p/(qQ_1(g)))$. Average signs by \eqref{eq:pinch}, rescale $K$
+and apply Theorem~\ref{th:adv}.
+\end{proof}
+
+Fix a sufficiently large absolute $\kappa_0$, specified below. For
+$D\le \kappa_0r$, \eqref{eq:moderate} with $q=r$ and $Q_1(g)\ge D$
+gives $T_p\ge cQ_r(f)D/(D+p/r)$, proving \eqref{eq:balanced}.
+For the rest of the proof set
+\[
+                     \tau=\kappa_0/D,\qquad 0<\tau\le1/r.
+\]
+
+\subsection{An inner witness at several scales}
+For $P$ a parity sign on $s$ positions of one block, write $P_b$
+for its restriction to $E_b$. We seek a contraction whose change
+under each sign is small even in directions nearly preserving norm.
+The imaginary coefficient in the following constraints will control
+rotations between the two ends of the spectrum of a Hermitian matrix.
+
+\begin{lemma}\label{lem:complex}
+There is a complex rectangular matrix $C:E_1\to E_0$ of norm one
+such that for all
+$1\le s\le r$, every such $P$ and every power of two $1\le h\le2r$,
+\begin{equation}\label{eq:complex}
+ \norm{\eta C+\ii(C-P_0CP_1)}
+       \le\eta+2\tau(h^{-7}+s/r),\qquad \eta=\tau h .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{The dual problem.}
+The rows of $C$ are indexed by $g^{-1}(0)$ and its columns by
+$g^{-1}(1)$. Maximize $\norm C$ subject to $\norm C\le1$ and
+\eqref{eq:complex} with the coefficient $2$ replaced by $1$.
+Write $b_*$ for the maximum. Index the tests by $j=(P,h)$, keeping
+different subsets as separate labels. Parameters $s,h,P,\eta$ inside
+sums refer to the corresponding test. Equivalently $b_*$ is the
+minimum of the largest diagonal entry of
+\[
+                 R+\sum_j[\eta+\tau(h^{-7}+s/r)]Z_j
+\]
+over Hermitian positive semidefinite matrices $R,Z_j$ on the domain of
+$g$, subject to
+\begin{equation}\label{eq:complexdual}
+ 1=R_{xy}+\sum_j\big(\eta-\ii(1-P(x)P(y))\big)(Z_j)_{xy}
+                  \qquad(g(x)=0,\ g(y)=1).
+\end{equation}
+
+To verify the equivalence, use the cone in Lemma~\ref{lem:dual}
+with these cross equations and weighted diagonal sums. The weights
+are positive, so the closedness argument applies. Putting the desired
+cross entries in $R$ and adding a large diagonal gives feasibility.
+For a filter $F$ of cost $w$, pairing a cross equation with $W$ by
+$2\operatorname{Re}\sum_{xy}\overline{W_{xy}}\,F_{xy}Z_{xy}$ gives
+the upper right block $-W\odot\overline F$ in \eqref{eq:dualblock},
+with diagonal blocks multiplied by $w$. The all-ones filter of cost
+one forces the same vanishing at zero weights as before. Dividing out
+the diagonal factors gives $\norm C\le1$ and
+$\norm{\eta C+\ii(C-P_0CP_1)}\le\eta+\tau(h^{-7}+s/r)$, respectively.
+The objective is $2\operatorname{Re}\sum W_{xy}$ after normalization.
+Independent diagonal phases make both singular vectors nonnegative
+without changing these constraints. The last argument of
+Lemma~\ref{lem:dual} therefore gives exactly the claimed equality.
+
+Suppose $b_*\le1-1/(8r^2)$ and take a minimizing solution. Put
+\begin{equation}\label{eq:deficit}
+ \rho=R+\sum_j\eta Z_j,\qquad
+ \delta_x=1-\rho_{xx}\ge\frac1{8r^2}
+                      +\tau\sum_j(h^{-7}+s/r)(Z_j)_{xx}.
+\end{equation}
+For $\lambda>0$ define the possibly indefinite matrix
+$X_\lambda=\rho-\lambda\sum_j(Z_j-PZ_jP)$. On an opposite-output
+pair in the order of \eqref{eq:complexdual} put $H=1-\rho_{xy}$.
+Then $\operatorname{Re}H>0$ by Cauchy--Schwarz and
+\begin{equation}\label{eq:Xlambda}
+                  1-(X_\lambda)_{xy}=(1+\ii\lambda)H .
+\end{equation}
+We will use these identities to represent the constant one by the
+masks in \eqref{eq:dual} at cost $O(1/\tau)$. The main risk is to pay
+a constant at each of logarithmically many scales. We choose the
+parameter $\lambda$ according to the two diagonal deficits and the
+scale of an integral.
+
+\emph{An integral on each pair.}
+For $0<u\le1$ let $F_u(y)=u/(1+u-y)$, applied entrywise below.
+With the cross indices suppressed, elementary integration and
+\eqref{eq:Xlambda} give
+\begin{align}
+ 1&=\frac{H}{1+H}+\int_0^1\frac{uH}{(u+H)^2}\,\frac{\mathrm du}{u},
+       \label{eq:multiscale}\\
+ \frac{uH}{(u+H)^2}
+  &=\frac{F_u(\rho)-F_u(X_\lambda)}{\ii\lambda}
+                      \left(1+\ii\lambda(1-F_u(\rho))\right).
+       \label{eq:resolvent}
+\end{align}
+Indeed the first factor in \eqref{eq:resolvent} equals
+$uH/((u+H)(u+(1+\ii\lambda)H))$. For the term $H/(1+H)$ take
+this factor at $u=1$ with multiplier $1+(1+\ii\lambda)H$.
+All denominators involving $X_\lambda$ for our choices below are
+nonzero by the norm estimates that follow.
+
+Both multipliers have ordinary factorization cost $O(1)$ for
+$\lambda\le2$, in the terminology of \secref{sec:general}.
+Indeed $\rho$ is a Gram matrix of diagonal at most one and
+$F_u(\rho)$ is a convex combination of its entrywise powers, including
+the all-ones matrix. Tensoring an ordinary factorization with the
+vectors for each mask multiplies their cost by at most that of the
+ordinary factorization. It remains to bound the difference quotient.
+
+\emph{Separating the diagonal deficits.}
+Group zero-inputs by $a/2<\delta_x\le a$ and one-inputs by
+$b/2<\delta_y\le b$ for $a,b\in\{1,1/2,1/4,\ldots\}$. On each
+nonempty rectangle choose
+\[
+ A_0=1+u/a,\qquad A_1=1+u/b,\qquad
+ v=\sqrt{A_0/A_1},\qquad L=\max\{1,(A_0A_1)^{1/32}/2\},\qquad
+ \lambda=\tau L.
+\]
+Here $A_0,A_1\le1+8r^2$, so $\lambda\le2$ by $\tau\le1/r$.
+Since \eqref{eq:resolvent} holds entrywise, $\lambda$ may depend on
+the rectangle and on $u$. This freedom is confined to the contradiction
+that bounds $b_*$ from below. Normalizing a single maximizer then gives
+one witness $C$ for all signs and scales, fixed before any raw batch
+is chosen.
+
+Construct vectors in a direct sum of spaces that have cross inner
+product $\rho_{xy}$ before applying signs to the two vectors and
+$(X_\lambda)_{xy}$ afterwards. In each summand of weight $w$ use
+Gram vectors for its matrix multiplied by $\sqrt w$. The $R$ summand
+has weight one and is idle. For $Z_j$ use two summands, one idle
+of weight $(\eta-\lambda)_+$ and one active of weight
+$\min\{\eta,\lambda\}$, where the active summand applies $P$.
+If $\lambda>\eta$, add two more summands each of weight $\lambda-\eta$.
+One is active with sign $P$, the other idle with the one-input vectors
+negated. In both extra summands scale the zero side by $\sqrt v$
+and the one side by $1/\sqrt v$. The extra terms cancel initially.
+After the signs the total contribution of label $j$ is precisely
+$(\eta-\lambda)Z_j+\lambda PZ_jP$ on this rectangle. Reciprocal
+scaling lets us use different norm budgets on the two sides.
+
+For a zero-input $x$ let $m_x$ be the squared norm of this direct sum
+and $b_x$ the sum of its squared norms in active summands weighted by
+$s/r$. With $z_{xj}=(Z_j)_{xx}$ we have
+\begin{align}
+ m_x&=1-\delta_x+2v\sum_j(\lambda-\eta)_+z_{xj}
+      \le 1-\delta_x+(u+\delta_x)/4,\label{eq:scalemass}\\
+ b_x&\le (1+v)L\delta_x .\label{eq:scalecost}
+\end{align}
+For $L=1$ no extra summands occur. Otherwise only $h<L$ contributes
+to the extra mass. Since $L\le L^8h^{-7}$ there, \eqref{eq:deficit}
+bounds this mass by $2v L^8\delta_x$. Now
+$2vL^8/A_0=(A_0A_1)^{-1/4}/128$ and $A_0\delta_x\le u+\delta_x$.
+The active weights at $x$ are at most $(1+v)\tau L$ per label,
+giving \eqref{eq:scalecost} by \eqref{eq:deficit}. The bounds at $y$
+use $1/v$ and $A_1$ in place of $v$ and $A_0$.
+
+\emph{Charging a word of signs.}
+Both arguments of $F_u$ have modulus at most $\sqrt{m_xm_y}<1+u$
+on this rectangle. Expand $F_u$ in powers with coefficients
+$u/(1+u)^{k+1}$ for $k\ge0$. For the difference of the $k$th powers
+take the $k$th tensor power of the direct sum and retain each word of
+summand labels. If the active signs in the word involve $m$ positions
+with multiplicity, apply them in $\ceil{m/r}$ batches. Every sign
+acts as a scalar on each input in the word, preserving its vector norm.
+
+For one such step with queried set $I$, let $\xi_x,\xi'_x$ be the
+word vectors before and after the step. The difference of Gram entries
+vanishes when $x_I=y_I$. On opposite outputs the difference equals
+the Gram entry of $\xi_x\oplus(-1)^{g(x)}\xi'_x$, of squared norm
+$2\norm{\xi_x}^2$. Multiplying by $\Delta_I$ therefore gives exactly
+the required difference. Telescoping the steps and taking direct sums
+over words represents the $k$th difference. This argument is purely
+a factorization of entries and requires no input-dependent state
+preparation.
+
+The total word mass at $x$ is $m_x^k$. Weighted by $m/r$ it is
+$k m_x^{k-1} b_x$, by choosing the contributing letter. Use
+$\ceil{m/r}\le1+m/r$ and sum the series, with the constant difference
+zero. The squared vector cost at $x$ for $F_u(\rho)-F_u(X_\lambda)$
+is at most
+\[
+  2\left(\frac{u}{1+u-m_x}+\frac{u b_x}{(1+u-m_x)^2}\right).
+\]
+By \eqref{eq:scalemass} the denominators before squaring are at least
+$3(u+\delta_x)/4$. Divide by $\lambda$, put the scalar phase on one
+side, and multiply by either bounded factor from \eqref{eq:resolvent}
+or the term at $u=1$. The resulting cost is bounded by
+\begin{equation}\label{eq:oneside}
+ \frac{c_1}{\tau}\frac{u}{u+a}
+       \left(\frac1L+\frac1{A_0}+\frac1{\sqrt{A_0A_1}}\right)
+ \le\frac{c_2}{\tau}\frac{u}{u+a}A_0^{-1/32}.
+\end{equation}
+Here $\delta_x/(u+\delta_x)\le1/A_0$, $v/A_0=1/\sqrt{A_0A_1}$
+and $1/L\le2(A_0A_1)^{-1/32}$. At $y$ interchange the two classes.
+
+\emph{Summing the costs.}
+Balance the two uniform bounds on a rectangle by reciprocal scaling.
+Their geometric mean is
+\[
+ \frac{c_2}{\tau}w(u,a)w(u,b),\qquad
+ w(u,a)=\left(\frac{u}{u+a}\right)^{1/2}(1+u/a)^{-1/64}.
+\]
+Extend the vectors by zero outside their classes and take direct sums
+over rectangles. For fixed $u$, the sum of $w(u,b)$ over dyadic $b$ is
+uniformly bounded. Indeed the two tails are bounded termwise by
+$(u/b)^{1/2}$ for $b\ge u$ and $(b/u)^{1/64}$ for $b\le u$.
+The same estimates give
+$\int_0^1 w(u,a)\,\mathrm du/u\le 2+64$ for each fixed $a$.
+Thus on each input the total cost of \eqref{eq:multiscale}, including
+the separate term at $u=1$, is at most $c_3/\tau$ for an absolute
+$c_3$. All factors are measurable by their explicit constructions.
+One can sum and integrate the positive semidefinite Gram matrices
+separately for each mask. The diagonal bounds imply absolute convergence
+of every entry by Cauchy--Schwarz. Taking real parts preserves positivity
+over the reals and the final cross equations.
+
+By Lemma~\ref{lem:dual} and Theorem~\ref{th:adv} this would imply
+$D\le32c_3/\tau$, impossible on taking $\kappa_0>32c_3$. Thus
+$b_*>1-1/(8r^2)$. Divide a maximizing matrix by $b_*$. For
+$\epsilon=1/(8r^2)$ we have $\epsilon h\le1/(4r)\le s/(4r)$, so
+$(h^{-7}+s/r+\epsilon h)/(1-\epsilon)\le2(h^{-7}+s/r)$.
+This proves \eqref{eq:complex}.
+\end{proof}
+
+\subsection{A smooth path of contractions}
+For a contraction $T$ put $D_L(T)=(I-TT^*)^{1/2}$ and
+$D_R(T)=(I-T^*T)^{1/2}$. These factors vanish on matched singular
+directions of singular value one. The next lemma expresses almost
+all of a change as a sum with one of these factors on each side.
+
+Let $C$ be the witness of Lemma~\ref{lem:complex}. Define
+\[
+ \mathcal B(T)=\begin{pmatrix}0&T\\T^*&0\end{pmatrix},\qquad
+ \Phi(x)=\sqrt2\big((1+x)^{3/2}-(1-x)^{3/2}\big)-3x .
+\]
+The function $\Phi$ is odd, fixes $\pm1$ and is increasing on
+$[-1,1]$. Indeed
+$\Phi'(x)=(3/\sqrt2)(\sqrt{1+x}+\sqrt{1-x})-3$
+is positive in the interior. Its ratio to $\sqrt{1-|x|}$ tends to
+$3/\sqrt2$ at both ends and is positive and continuous elsewhere.
+Integrating from the nearer endpoint gives
+\begin{equation}\label{eq:smoothdef}
+             \sqrt{1-\Phi(x)^2}\asymp (1-|x|)^{3/4},
+\end{equation}
+where $\asymp$ means comparison in both directions by absolute
+constants. Write $C_*$ for the upper right block of $\Phi(\mathcal B(C))$.
+The diagonal blocks vanish by oddness, since conjugation by
+$Z=\diag(I_{E_0},-I_{E_1})$ negates $\mathcal B(C)$. Thus
+$\norm{C_*}=1$ by the spectral theorem.
+
+Fix one of the signs $P$ in \eqref{eq:complex} and write
+\[
+ \eps=s/r,\quad M=(C+P_0CP_1)/2,\quad O=(C-P_0CP_1)/2,\quad
+ B=\mathcal B(M),\quad Y=\mathcal B(O).
+\]
+For $-1\le z\le1$ put $B_z=B+zY$ and let $C_z$ be the upper right
+block of $\Phi(B_z)$. The matrices $B_z$ are contractions by convexity.
+Thus $C_z$ traces a path of contractions from $C_*$ at $z=1$ to
+$P_0C_*P_1$ at $z=-1$, by covariance under conjugation.
+
+\begin{lemma}\label{lem:defects}
+The path is continuously differentiable, with one-sided derivatives
+at the endpoints. At every point one has
+\begin{equation}\label{eq:defects}
+  \frac{\mathrm d C_z}{\mathrm dz}
+   =D_L(C_z)L_z+N_zD_R(C_z)+E_z,\qquad
+   \norm{L_z},\norm{N_z}\le c_4\tau,\quad \norm{E_z}\le c_4\tau\eps .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{Near the endpoints of the spectrum.}
+Divide \eqref{eq:complex} by $\eta$ and conjugate also by $P_0,P_1$.
+This gives $\norm{M\pm(1+2\ii/\eta)O}\le1+2(h^{-8}+\eps/h)$.
+Average each matrix with the opposite unperturbed contraction
+$M\mp O$. In Hermitian block form the result is
+\begin{equation}\label{eq:direction}
+               \norm{B\pm\ii ZY/\eta}\le1+h^{-8}+\eps/h.
+\end{equation}
+In particular $\norm Y=O(\tau)$ by subtraction at $h=1$. The
+matrix $\ii ZY$ is Hermitian and $ZB_zZ=-B_z$.
+
+Fix $\eps^{8/7}\le d\le1$. Let $\Pi_d$ be the spectral projection of
+$B_z$ onto $|x|\ge1-d$. Choose $h$ a power of two between
+$d^{-1/8}$ and $2d^{-1/8}$. This is available since $\eps\ge1/r$.
+Then $h^{-8}+\eps/h\le2d$ since $\eps\le d^{7/8}$. For a unit vector
+$v$ in the range of $\Pi_d$ put $y=\norm{Yv}$. Squaring both
+bounds in \eqref{eq:direction} on $v$ and averaging cancels the cross
+term and gives
+\[
+   y^2/\eta^2\le(1+2d)^2-\norm{Bv}^2\le c_5(d+y).
+\]
+For the last step $\norm{B_zv}\ge1-d$ and
+$\norm{(B-B_z)v}\le y$. Solving this quadratic yields
+$y=O(\eta\sqrt d+\eta^2)=O(\tau d^{3/8})=O(d)$, using
+$\eta\le2\tau d^{-1/8}$ and $\tau\le1/r\le \eps\le d^{7/8}$. Thus
+\begin{equation}\label{eq:nearend}
+                    \norm{Y\Pi_d}\le c_6\tau d^{3/8}.
+\end{equation}
+
+For $d\le1/2$ let $\Pi_d^\pm$ be the positive and negative pieces of
+$\Pi_d$. On a unit vector $v$ in the positive piece,
+$\ip{v}{Bv}\ge1-d-y$. Using both upper bounds in
+\eqref{eq:direction} gives
+$|\ip{v}{\ii ZYv}|\le\eta(3d+y)=O(\eta d)$.
+The supremum is the norm of the Hermitian compression to this
+piece. Since $\Pi_d^+Z=Z\Pi_d^-$, we have proved
+\begin{equation}\label{eq:opposite}
+                 \norm{\Pi_d^-Y\Pi_d^+}=O(\tau d^{7/8}).
+\end{equation}
+This is where the imaginary coefficient in the witness matters.
+It controls an opposite-sign block even before smoothing.
+
+\emph{Differentiating the path.}
+Put $J_z=(\mathrm d/\mathrm dz)\Phi(B_z)$. We show
+\begin{equation}\label{eq:smoothed}
+              \norm{\Pi_dJ_z\Pi_d}=O(\tau d^{7/8})
+                   \qquad(\eps^{8/7}\le d\le1).
+\end{equation}
+For $0\preceq A\preceq aI$ the spectral theorem gives
+\[
+ A^{3/2}=\frac1\pi\int_0^\infty t^{-1/2}A^2(A+tI)^{-1}\,\mathrm dt .
+\]
+For an eigenvalue $\alpha>0$ substitute $t=\alpha u^2$ and integrate
+$2/(1+u^2)$ on the positive half-line. The zero eigenvalue is immediate.
+Writing the rational factor as $A-tI+t^2(A+tI)^{-1}$ shows that its
+derivative in direction $V$ is
+\[
+ V-t^2(A+tI)^{-1}V(A+tI)^{-1}.
+\]
+Its norm is at most $2\min(1,a/t)\norm V$, by subtracting on both
+sides and using $\norm{I-t(A+tI)^{-1}}\le\min(1,a/t)$.
+After multiplication by $t^{-1/2}$ this is integrable and gives
+a bound $O(\sqrt a)\norm V$ for the derivative of the power.
+The bound justifies differentiation and continuity along the positive
+paths $I\pm B_z$, including one-sided derivatives, by dominated
+convergence. At a fixed matrix the integral defines a linear map on
+all directions. In an eigenbasis the two resolvents are diagonal.
+Hence each block between spectral subspaces depends only on the
+corresponding block of the direction, and on a spectral square one
+may use the smaller bound for $a$ on that square.
+
+Taking $a=2$ gives $\norm{J_z}=O(\tau)$, enough when $d\ge1/2$.
+For $d\le1/2$ apply the full derivative bound to the Hermitian
+direction retaining only the two opposite-sign blocks between
+$\Pi_d^+$ and $\Pi_d^-$. Its norm is bounded by \eqref{eq:opposite}. On the
+positive spectral square write $B_z=I-A$, $0\preceq A\preceq dI$.
+In $\Phi(I-A)$ the term involving $A^{3/2}$ has derivative norm
+$O(\sqrt d)$ per unit perturbation. The other terms have canceling
+linear coefficients at $A=0$. Their derivative is $O(d)$, since
+the binomial series of $(2I-A)^{3/2}$ has radius two and the
+derivative of $A^k$ has norm at most $kd^{k-1}$ per unit direction.
+Oddness gives the same bound on the negative square. Multiplying
+$O(\sqrt d)$ by \eqref{eq:nearend} proves \eqref{eq:smoothed}.
+
+\emph{Extracting the factors.}
+Let $D_z=(I-\Phi(B_z)^2)^{1/2}$. Take $d=1,1/2,1/4,\ldots$ through
+the last $d_*\ge \eps^{8/7}$. For each step $d\to d/2$ put
+$S_d=\Pi_d-\Pi_{d/2}$. The difference between successive compressions is
+\[
+        \Pi_dJ_z\Pi_d-\Pi_{d/2}J_z\Pi_{d/2}
+                       = S_dJ_z\Pi_d+\Pi_{d/2}J_zS_d .
+\]
+On the range of $S_d$, $d/2<1-|x|\le d$, so the inverse of $D_z$
+there has norm $O(d^{-3/4})$ by \eqref{eq:smoothdef}. Factor $D_z$
+out on the left in the first term and on the right in the second.
+By \eqref{eq:smoothed} the coefficient norms are $O(\tau d^{1/8})$,
+summable geometrically. The last compression has norm
+$O(\tau d_*^{7/8})=O(\tau \eps)$ since $d_*<2\eps^{8/7}$. Starting from
+$\Pi_1=I$ in this spectral decomposition gives $J_z=D_zL+ND_z+E$
+with the required bounds. The diagonal blocks of $D_z$ are
+$D_L(C_z),D_R(C_z)$ and its cross blocks vanish. Taking the upper
+right block proves \eqref{eq:defects}.
+\end{proof}
+
+\subsection{A sum of centered local generators}
+The spectral localization used for search also works for embeddings
+with multidimensional ranges. The centering condition must hold as
+an operator identity on each such range.
+
+\begin{lemma}\label{lem:centered}
+Let $A$ be Hermitian and obey the width-$r$ masks. Let $V$ act on
+fiber $x$ by $\xi\mapsto\ket x\otimes(\bigotimes_i V_{i,x_i})\xi$,
+where the $V_{i,b}$ are isometries into a common space for each $i$.
+Let $H$ act on that logical fiber as the sum of Hermitian operators
+$H_{i,x_i}$ on the separate auxiliary factors. Suppose
+\[
+ V_{i,b}^*H_{i,b}V_{i,b}=0,\qquad \norm{H_{i,b}}\le a_i,\qquad
+                  \sum_i a_i^2\le1,\quad\sum_i a_i\le r .
+\]
+Then $\norm{V^*[A\otimes I,H]V}$ is bounded by an absolute constant.
+\end{lemma}
+\begin{proof}
+For each $i$ the two local exponentials at frequency $\xi$ differ
+in norm by at most $2|\xi|a_i$, by comparison with the identity.
+Thus the relative eigenangles are bounded by $\pi|\xi|a_i$.
+Lemma~\ref{lem:phase} for products gives \eqref{eq:Hphase} with
+$B=A\otimes I$. By the secant line for $e^{\lambda t}$ on
+$[-a_i,a_i]$ and the zero compression,
+\[
+ V_{i,b}^*e^{\lambda H_{i,b}}V_{i,b}
+      \preceq\cosh(\lambda a_i)I\preceq e^{\lambda^2a_i^2/2}I.
+\]
+This includes $a_i=0$ directly. Tensor the positive inequalities
+and sum over orthogonal logical fibers. The result
+$V^*e^{\lambda H}V\preceq e^{\lambda^2/2}I$ holds on entangled
+vectors as well. Taking $\lambda=\pm t$ bounds
+$\norm{\id[|H|\ge t]V}$ by $\sqrt2\,e^{-t^2/4}$ for $t\ge0$.
+Use the functions $\phi_j$ of \eqref{eq:localized} with this $H$.
+The Fourier argument there uses only \eqref{eq:Hphase}. For
+$E_j=\id[H\in[j-2,j+2]]$ the compressed commutator is bounded by
+$2\norm{E_jV}C'(1+|j|)$, as in the proof of \eqref{eq:orlong}.
+Summing this convergent bound proves the lemma.
+\end{proof}
+
+\subsection{Integrating the changes in the lift}
+\begin{proof}[Proof of Theorem~\ref{th:all}]
+It remains to prove \eqref{eq:balanced} in the regime $\tau\le1/r$.
+Take an optimal width-$r$ outer adversary $A$ and the lift $K$ with
+cross block $C_*$ from Lemma~\ref{lem:defects}. Fix the parity sign of
+any subset of a raw batch. If $s_i$ positions are selected in block
+$i$, the sign acts there by the restrictions $P_{i,0},P_{i,1}$, and
+$\sum_i s_i\le p$. Conjugation of the lift replaces each cross block by
+$P_{i,0}C_*P_{i,1}$, leaving equal-symbol blocks fixed.
+
+For sites with $s_i>r$ split each sign into $\ceil{s_i/r}$ pieces.
+By integrating \eqref{eq:defects} over length two each changes the
+cross block by $O(\tau)$, also after earlier sign conjugations. The
+local estimate for the lift bounds the total cost by $O(\tau p/r)$
+since $\ceil{s_i/r}\le2s_i/r$ there. Hold these sites fixed.
+
+For $1\le s_i\le r$ use the paths $C_i(z)$ of Lemma~\ref{lem:defects}
+simultaneously from $z=1$ to $z=-1$. Differentiate the lift one
+factor at a time. The remainders in \eqref{eq:defects} cost in total
+$O(\tau\sum_i s_i/r)=O(\tau p/r)$ after lifting, by the same local
+estimate. We bound the rest of the derivative jointly. At one site
+write $T=C_i(z)$ and denote its remaining velocity by
+\begin{equation}\label{eq:velocity}
+             D_L(T)L_i+N_iD_R(T),\qquad \norm{L_i},\norm{N_i}=O(\tau).
+\end{equation}
+
+Choose isometries $V_0,V_1$ with $V_0^*V_1=T$ as in \eqref{eq:lift}. Write
+\[
+ (I-V_1V_1^*)V_0=U_0D_L(T),\qquad
+ (I-V_0V_0^*)V_1=U_1D_R(T)
+\]
+by polar decomposition. Indeed the squared moduli are the stated
+squares, and dividing on their positive eigenspaces and setting the
+map to zero on the kernels gives the partial isometries. Put
+$W_1=U_0L_i$ and $W_0=U_1N_i^*$. Then
+\[
+ V_b^*W_b=0,\qquad V_0^*W_1=D_L(T)L_i,\qquad
+ W_0^*V_1=N_iD_R(T).
+\]
+For example $V_0^*U_0=D_L(T)U_0^*U_0=D_L(T)$ since the range of
+$U_0$ is orthogonal to that of $V_1$. The Hermitian operators
+$H_{i,b}=-\ii(W_bV_b^*-V_bW_b^*)$ have zero compression to $V_b$
+and satisfy $\ii H_{i,b}V_b=W_b$. The velocities of
+$e^{\ii aH_{i,b}}V_b$ at $a=0$ therefore give precisely
+\eqref{eq:velocity} on differentiating their cross block. The
+equal-symbol blocks remain identities.
+
+Assemble all these embeddings into $V$ at the current $z$, using
+zero generators for fixed sites. The corresponding derivative of
+the lift is $\ii V^*[A\otimes I,H]V$, by the product rule. Only this
+derivative at $a=0$ is needed, so no continuity of the chosen embeddings
+in $z$ is assumed. At most $p$ sites contribute and each local norm
+is at most $c_7\tau$. Dividing the generators by $c_7\sqrt p\,\tau$
+makes the squared bounds sum to at most one and their sum at most
+$\sqrt p\le r$. Lemma~\ref{lem:centered} bounds the joint derivative
+by $O(\sqrt p\,\tau)$.
+
+Integration over an interval of length two costs $O(\sqrt p\,\tau)$.
+The remainders and larger sites cost $O(\tau p/r)$ in all.
+Averaging the signs by \eqref{eq:pinch} now gives
+$\norm{K\odot\Delta_I}\le C'\sqrt p\,\tau$ for every raw batch $I$.
+Rescale $K$, use $\norm K=\adv_r(f)$ and apply Theorem~\ref{th:adv}.
+Substitution of $\tau$ proves \eqref{eq:balanced}.
+
+For $r\ge2$, $p\ge(r-1)^2+1$ implies $\ceil{p/r}\ge r-1\ge r/2$.
+Thus a width-$r$ inner batch takes at most two rounds at width
+$\ceil{p/r}$. The split at $r$ costs at most $2Q_r(f)Q_r(g)$, also
+when $r=1$. Combine \eqref{eq:balanced} with
+Theorem~\ref{th:upperall} to obtain \eqref{eq:range}.
+\end{proof}
+
+\begin{corollary}[Sharp gap and optimal scalar estimate]\label{cor:exponent}
+Let $R(p)$ be the supremum of $S_p/T_p$ over all pairs of nonconstant
+total Boolean functions of arbitrary finite arities. Then
+\[
+        c\sqrt p\le R(p)\le C\sqrt p,\qquad
+        \lim_{p\to\infty}\frac{\ln R(p)}{\ln p}=\frac12 .
+\]
+For the profile estimates of \secref{sec:profiles},
+\[
+ \inf_E\ \sup_{f,g}\max\{E/T_p,T_p/E\}=\Theta(p^{1/4}).
+\]
+This holds also if both arities and the entire inner function are
+supplied, or if $Q_p(g)$ is capped at any fixed $K\ge61$.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{th:sharp} for $p\ge2^{30}$ and two identity functions
+for smaller widths. Equation~\eqref{eq:range} gives the upper bound
+and proves \eqref{eq:main}. Taking logarithms gives the limit.
+By \eqref{eq:range}, $S_p/p^{1/4}$ has error $O(p^{1/4})$.
+Theorem~\ref{th:pair} gives the matching lower bound even with the
+additional data and the cap, since $Q_p(J)\le61$.
+\end{proof}
+
+For inner arity at most $p$, the dense tables still leave a logarithm
+between their separation and the general upper bound. The simulation
+conjecture of \cite{CGV} remains open.
+
+\section{A second certificate for the binary path}\label{sec:cert}
+For large tables Lemma~\ref{lem:path} gives a sharp integer bound.
+Here we sum the nested prefix projections $E_j$ to obtain an adversary
+of norm $h$. Their mutually orthogonal increments $D_j$ control the
+effect of one batch.
+
+\begin{proposition}\label{prop:prefix}
+For the ordinary path of \secref{sec:basic}, of height $h$ with $M$ rows,
+\[
+                   \adv_q(C_h)\ge\frac{h}{4+4h\sqrt{q/M}} .
+\]
+\end{proposition}
+\begin{proof}
+Restrict to the planted paths of Lemma~\ref{lem:path} with zero
+background. On each output side use the same index
+$a=(a_1,\ldots,a_{h-1})$. Distinct paths give distinct inputs since
+the first differing successor is read from a common predecessor.
+Let $E_j$ average the suffix after the first $j$ symbols, for
+$0\le j<h$. Its entries are $M^{-(h-1-j)}$ on equal prefixes and zero
+elsewhere. These are orthogonal projections onto nested spaces.
+Use $K=\sum_{j=0}^{h-1}E_j$ as the cross block. It has norm $h$,
+attained on the constant vector.
+
+For a parity sign on at most $q$ raw positions let $U_0,U_1$ be its
+two diagonal restrictions. We bound $U_0K-KU_1$. The last summand
+$E_{h-1}=I$ costs at most two. For $j<h-1$ take the sign $P_j$
+through layer $j+1$, common to both outputs. For $b=0,1$,
+\[
+                    \norm{(U_b-P_j)E_j}\le2\sqrt{q/M}.
+\]
+Indeed $E_jv$ is constant on each suffix fiber. Every selected
+position in a later layer names the planted row on at most a $1/M$
+fraction of that fiber. Take a union bound on the squared mass and
+use that signs differ by at most two. Adjunction gives the same
+estimate in reverse order.
+
+Put $D_j=E_j-E_{j-1}$ with $E_{-1}=0$. These are mutually orthogonal
+projections. Multiplication by $P_j$ sends the range of $E_j$ into
+that of $E_{j+1}$, so
+$P_jE_j-E_jP_j=D_{j+1}P_jE_j-(D_{j+1}P_jE_j)^*$.
+Let $L_j$ be the event that a queried position in layer $j+1$ names
+row $a_j$, with $a_0=0$. Outside $L_j$ the truncated sign depends
+only on the first $j$ symbols, and $L_j$ itself is determined by them.
+Hence $D_{j+1}P_jE_j=D_{j+1}P_j\id_{L_j}E_j$.
+
+Write $q_i$ for the number of selected positions in layer $i$.
+Decomposing $E_jv=D_jv+E_{j-1}v$ in the direct sum over $j$ gives
+\[
+ \left(\sum_{j<h-1}\norm{\id_{L_j}E_jv}^2\right)^{1/2}
+ \le\left(\sum_{j<h-1}\norm{D_jv}^2\right)^{1/2}
+  +\left(\sum_{1\le j<h-1}\frac{q_{j+1}}M\norm{E_{j-1}v}^2\right)^{1/2}
+ \le(1+\sqrt{q/M})\norm v .
+\]
+The second term uses the uniform next symbol after averaging by
+$E_{j-1}$. Orthogonality of the ranges of $D_{j+1}$ bounds the norm
+of the sum of the forward terms by $1+\sqrt{q/M}$. Including their
+adjoints and the preceding errors yields
+\[
+ \norm{U_0K-KU_1}\le 2+4(h-1)\sqrt{q/M}+2(1+\sqrt{q/M})
+                      \le4+4h\sqrt{q/M}.
+\]
+Multiply on the right by $U_1$ and average over subsets of a fixed
+batch as in \eqref{eq:pinch}. This bounds every masked norm.
+Rescale and extend by zero to the full domain.
+\end{proof}
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed the manuscript, and take full responsibility for its content. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript preparation and editing.
+
+
+\clearpage
+\appendix
+\section{Finite verification}\label{sec:checks}
+\begingroup
+\small
+The table gives the counts for a passing run of \texttt{verify.py}.
+All checks use integers or rationals. Decimal ratios are illustrative.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Test & Cases\\
+\midrule
+Adversary matrices with query masks & $796$\\
+Random-length search, all weights at lengths $1$ through $100$ & $5{,}150$\\
+Elementary lower bound, individual integer splits & $221{,}426$\\
+Reversibility of pairs of small tables & $4{,}096$\\
+Incoming word pairs in the Fourier norm calculation & $16$\\
+Transitions of the Fourier cut & $41{,}301$\\
+Rational interference probe calculations & $5{,}658$\\
+Complex rational resolvent calculations & $2{,}320$\\
+Dyadic triples in the scale bounds & $2{,}197$\\
+Prefix matrices with query masks & $938$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Search and masks.}
+The $508$ cube and star tests cover all masks through length seven.
+For a nonnegative symmetric matrix $A$, restrict to the nonisolated
+indices. If none remain, $A=0$ has norm zero. Otherwise
+$A^2w=\lambda w$ with $w>0$ certifies $\norm A^2=\lambda$ by diagonal
+scaling to constant row sums. The $288$ masks on products of stars use
+two or three blocks. Allowed mask sizes per block are $0,1$ for length
+two and $0,1,4$ for length four. A scaled row-sum bound matches an
+eigenvalue. The hidden-row test enumerates prefixes and one or two
+slots for $(M,h)=(2,2),(2,3),(4,2)$. Search uses rational amplitudes
+up to a common factor. The split tests cover all $q\le p$ for
+$p=1,\ldots,300$ and
+$513,1023,1024,4093,4096,65536,99991$.
+
+\paragraph{Fourier and parameter checks.}
+Each toy table has three two-bit banks ($L=6$). The program checks
+permutations of the $16$ word pairs, Fourier degree for one unbalanced
+sign, and retained mass for chosen vector coefficients separately.
+The toy cutoff is $|E|\le1$. The squared sampling error $1/2$ is the
+largest fraction of addresses hitting a singleton. The cutoff
+$|E|\le L/256$ in Lemma~\ref{lem:sampling} would admit only the empty
+set here. The cut tests use
+$(h,c)=(3,2),(4,3)$ and shifts of total absolute size at most three.
+Additional tests check rounded parameters and selected width budgets,
+the star identities, small Walsh words, a nine-bit linear map,
+six-bit parity traces, and descending search with up to $32$ groups.
+They do not optimize the query complexity of the selector functions.
+
+\paragraph{Interference.}
+For $2\le n\le42$, every weight and $r=1,3,\ldots,11$, the program
+checks \eqref{eq:probe} and $|z|\le1$ in rational real and imaginary
+parts. It separately checks integer bounds for the large-size error
+and width budgets near powers of two with exponents $80$ through $256$.
+
+\paragraph{Balanced product.}
+The test of \eqref{eq:resolvent} uses $\rho=(a+\ii b)/4$ at the $29$
+integer points $a^2+b^2\le9$, $u=2^{-k}$ for $0\le k<8$ and
+$\lambda=2^{-j}$ for $0\le j<10$. It also checks the separate multiplier
+at $u=1$. The scale test uses all triples $u,a,b$ from
+$\{2^{-4i}:0\le i\le12\}$, comparing positive powers to check bounds
+on $L$ and the excess mass in \eqref{eq:scalemass} in both orders.
+These are scalar tests. The phase correction, matrix estimates, direct
+sums and asymptotic claims are proved analytically.
+
+\paragraph{Prefix matrices.}
+For $(M,h)=(2,2),(2,3),(2,4),(2,5),(4,2),(4,3),(8,2)$ the test
+forms $K$ from \secref{sec:cert}. For every one- or two-position mask
+it finds the least $j\ge0$ with masked norm at most $j/16$. For
+$N=M^{h-1}$ and $B=N(K\odot\Delta_I)$ it tests positivity of
+$(jN)^2I-256BB^*$ by integer Schur complements. A zero pivot must
+have a zero row. For a positive pivot, completing the square reduces
+the test to its Schur complement. Clearing a positive common denominator
+at each step preserves the sign. The largest grid bound at each width
+satisfies the mask estimate in Proposition~\ref{prop:prefix}.
+\par\endgroup
+
+\clearpage
+\begin{thebibliography}{99}
+\fontsize{9.75}{11.5}\selectfont
+\raggedright
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{ABK}
+S. Aaronson, S. Ben-David, and R. Kothari.
+Separations in query complexity using cheat sheets.
+In \emph{Proceedings of the 48th ACM Symposium on Theory of Computing}
+(STOC), pp.~863--876, 2016. \doi{10.1145/2897518.2897644}.
+
+\bibitem{ACLT}
+A. Ambainis, A. M. Childs, F. Le Gall, and S. Tani.
+The quantum query complexity of certification.
+\emph{Quantum Information and Computation} 10(3--4), 181--188, 2010.
+\arxiv{0903.1291}.
+
+\bibitem{BBCMW}
+R. Beals, H. Buhrman, R. Cleve, M. Mosca, and R. de Wolf.
+Quantum lower bounds by polynomials.
+\emph{Journal of the ACM} 48(4), 778--797, 2001.
+\doi{10.1145/502090.502097}.
+
+\bibitem{BBBV}
+C. H. Bennett, E. Bernstein, G. Brassard, and U. Vazirani.
+Strengths and weaknesses of quantum computing.
+\emph{SIAM Journal on Computing} 26(5), 1510--1523, 1997.
+\doi{10.1137/S0097539796300933}.
+
+\bibitem{BV}
+E. Bernstein and U. Vazirani.
+Quantum complexity theory.
+\emph{SIAM Journal on Computing} 26(5), 1411--1473, 1997.
+\doi{10.1137/S0097539796300921}.
+
+\bibitem{Blanchi}
+L. Blanchi.
+Quantum direct sums at the adversary bound.
+Preprint, 2026. \href{https://hexagonmath.org/2612.05949}{Hexagon 2612.05949}.
+
+\bibitem{BBHT}
+M. Boyer, G. Brassard, P. H{\o}yer, and A. Tapp.
+Tight bounds on quantum searching.
+\emph{Fortschritte der Physik} 46(4--5), 493--505, 1998.
+\arxiv{quant-ph/9605034}.
+
+\bibitem{BHMT}
+G. Brassard, P. H{\o}yer, M. Mosca, and A. Tapp.
+Quantum amplitude amplification and estimation.
+In \emph{Quantum Computation and Information},
+Contemporary Mathematics 305, pp.~53--74, 2002.
+\doi{10.1090/conm/305/05215}.
+
+\bibitem{BCWZ}
+H. Buhrman, R. Cleve, R. de Wolf, and C. Zalka.
+Bounds for small-error and zero-error quantum algorithms.
+In \emph{40th Annual Symposium on Foundations of Computer Science}
+(FOCS), pp.~358--368, 1999. \doi{10.1109/SFFCS.1999.814607}.
+
+\bibitem{BNRW}
+H. Buhrman, I. Newman, H. R{\"o}hrig, and R. de Wolf.
+Robust polynomials and quantum algorithms.
+\emph{Theory of Computing Systems} 40(4), 379--395, 2007.
+\doi{10.1007/s00224-006-1313-z}.
+
+\bibitem{CGV}
+J. Carolan, A. S. Gilani, and M. Vempati.
+Quantum advantage and lower bounds in parallel query complexity.
+In \emph{16th Innovations in Theoretical Computer Science Conference}
+(ITCS), LIPIcs 325, pp.~31:1--31:14, 2025.
+\doi{10.4230/LIPIcs.ITCS.2025.31}. Full text, \arxiv{2410.02665}.
+
+\bibitem{FGGS}
+E. Farhi, J. Goldstone, S. Gutmann, and M. Sipser.
+Limit on the speed of quantum computation in determining parity.
+\emph{Physical Review Letters} 81(24), 5442--5444, 1998.
+\doi{10.1103/PhysRevLett.81.5442}.
+
+\bibitem{Grover}
+L. K. Grover.
+A fast quantum mechanical algorithm for database search.
+In \emph{Proceedings of the 28th ACM Symposium on Theory of Computing}
+(STOC), pp.~212--219, 1996. \doi{10.1145/237814.237866}.
+
+\bibitem{Higuchi}
+J. R. Higuchi.
+Two query layers for amplitude estimation and sharp parallel bounds for
+low-error quantum search. Preprint, 2026.
+\doi{10.5281/zenodo.25408825}.
+
+\bibitem{HLS}
+P. H{\o}yer, T. Lee, and R. \v{S}palek.
+Negative weights make adversaries stronger.
+In \emph{Proceedings of the 39th ACM Symposium on Theory of Computing}
+(STOC), pp.~526--535, 2007. \doi{10.1145/1250790.1250867}.
+
+\bibitem{JMW}
+S. Jeffery, F. Magniez, and R. de Wolf.
+Optimal parallel quantum query algorithms.
+\emph{Algorithmica} 79(2), 509--529, 2017.
+\doi{10.1007/s00453-016-0206-z}. First circulated in 2013,
+\arxiv{1309.6116}.
+
+\bibitem{LMRSS}
+T. Lee, R. Mittal, B. W. Reichardt, R. \v{S}palek, and M. Szegedy.
+Quantum query complexity of state conversion.
+In \emph{52nd Annual Symposium on Foundations of Computer Science}
+(FOCS), pp.~344--353, 2011. \doi{10.1109/FOCS.2011.75}.
+Full text, \arxiv{1011.3020}.
+
+\bibitem{LR}
+T. Lee and J. Roland.
+A strong direct product theorem for quantum query complexity.
+\emph{Computational Complexity} 22(2), 429--462, 2013.
+\doi{10.1007/s00037-013-0066-8}.
+
+\bibitem{Rei}
+B. W. Reichardt.
+Span programs are equivalent to quantum query algorithms.
+\emph{SIAM Journal on Computing} 43(3), 1206--1219, 2014.
+\doi{10.1137/100792640}.
+
+\bibitem{Spalek}
+R. \v{S}palek.
+The multiplicative quantum adversary.
+In \emph{23rd Annual IEEE Conference on Computational Complexity}
+(CCC), pp.~237--248, 2008. \doi{10.1109/CCC.2008.9}.
+
+\bibitem{Zalka}
+C. Zalka.
+Grover's quantum searching algorithm is optimal.
+\emph{Physical Review A} 60(4), 2746--2751, 1999.
+\doi{10.1103/PhysRevA.60.2746}.
+
+\end{thebibliography}
+\end{document}
