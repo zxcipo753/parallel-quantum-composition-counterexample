@@ -1,27 +1,29 @@
 {
-  "title": "Optimal Square-Root Refutations of Parallel Quantum Composition for Total Boolean Functions",
+  "title": "A Tight Θ(√p) Gap for Fixed-Split Parallel Quantum Composition",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
-  "publication_date": "2026-12-24",
-  "language": "eng",
-  "license": "MIT",
+  "version": "2.0.0",
+  "publication_date": "2026-12-25",
+  "access_right": "open",
+  "license": "CC-BY-4.0",
   "creators": [
     {
       "name": "Peng, Qian",
-      "orcid": "0009-0009-2486-2485"
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
     },
     {
       "name": "Wu, Peiwei",
-      "orcid": "0009-0008-3096-1669"
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
     }
   ],
-  "description": "<p>Consider the minimum product of the outer and inner quantum query depths over all fixed divisions of a batch of p queries. The true depth of a Boolean block composition lies between this minimum divided by a constant times &radic;p and a constant times the minimum. Both inequalities hold with promises and without any bound on arities or depths. Total Boolean functions of polynomial arity with bounded inner depth attain a ratio of order &radic;p.</p><p>Two outer functions of equal arity have identical integer depths at every width from 1 through p. After composition with the same inner function their depths differ by a factor of order &radic;p. The optimal worst-case multiplicative error of an estimate based on the two individual depth profiles is of order p<sup>1/4</sup>.</p><p>For inner OR on p bits the maximal gap has order p<sup>1/4</sup>. Ordinary binary addresses in the parity and pointer construction give a gap of order p<sup>1/4</sup>/&radic;(log(2p)). A monotone construction on dense tables gives a gap of order &radic;p/log p simultaneously for deterministic, randomized, exact quantum and bounded-error quantum queries, with at most p inner bits.</p><p>Joint query masks characterize composition depth. The fixed split is tight for linear inner speedup and for outer functions of linear sequential quantum query complexity. Computing the entire vector of independent Boolean answers with bounded joint error has the same order of parallel depth as computing their parity.</p>",
+  "description": "<p>At parallel width p, the supremum of the ratio of fixed-split cost S<sub>p</sub> = min<sub>1 &le; q &le; p</sub> Q<sub>q</sub>(f) Q<sub>&lceil;p/q&rceil;</sub>(g) to bounded-error parallel quantum query depth Q<sub>p</sub>(f &circ; g) over nonconstant total Boolean block compositions is &Theta;(&radic;p). We also prove the universal upper bound Q<sub>p</sub>(f &circ; g) &le; C S<sub>p</sub> even with promises, answering the parallel composition question of Carolan, Gilani, and Vempati.</p><p>We construct pairs of equal-arity total outer functions with no dummy variables and identical integer depth tables across all widths 1 &le; q &le; p whose compositions with the same bounded-depth inner function g differ by a factor &Theta;(&radic;p). We further determine the fixed-inner extremal gap &Theta;(Q<sub>Q<sub>1</sub>(g)</sub>(g)), generalize the tight inner OR/AND bound &Theta;(min{m, p}<sup>1/4</sup>) to arbitrary arity m, and prove the tight deterministic one-round inner gap &Theta;(&radic;p / log(2p)).</p><p>The auxiliary unbounded-gap construction from the earlier version is formalized in the companion Lean 4 archive (ParallelQuantumComp_25574269_4k_verified.tar.gz); the main &Theta;(&radic;p) theorem and newly added fixed-inner and deterministic results are proved analytically with companion verification script verify.py.</p>",
   "keywords": [
     "quantum query complexity",
-    "parallel algorithms",
+    "parallel quantum algorithms",
+    "function composition",
     "Boolean functions",
-    "composition theorems",
     "adversary method"
   ]
 }

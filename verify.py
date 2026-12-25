@@ -624,6 +624,140 @@ def prefix_certificate_tests():
     print('Prefix certificate: %d masks, maximal grid indices %s.' % (count, maxima))
 
 
+def deterministic_window_tests():
+    """Minimum raw slots for a prescribed charge by dynamic programming."""
+    cases = 0
+    for a in range(2, 11):
+        for d in range(4, 17):
+            # cost[j] is the minimum to accrue exactly j additional units.
+            cost = [0] + [a*d + 1]*d
+            for k in range(1, d//4+1):
+                cost = [min(cost[j-divup(s,a)]+s for s in range(a*j+1))
+                        for j in range(d+1)]
+                for b in range(divup(d,2)):
+                    require(min(cost[d-b:])*4 >= a*d)
+                    cases += 1
+    # Put log_2 p exactly on a grid. Both branches of min(1,ad/p) occur.
+    # The triples are arithmetic tests, not claims of realizable functions.
+    modes = set()
+    for L in [256, 512, 1024, 4096, 16384]:
+        root = 1 << (L//2)
+        p = root*root
+        for A in [32, 96, L]:
+            a = A*root
+            d = 112*root//L
+            require(a <= root*L and d*L > 100*root and d*L <= 4*a+L)
+            k = L*min(p,a*d)//(64*p)
+            q = divup(p*k,d)
+            r = divup(p,q)
+            require(1 <= k <= d//4 and q <= p and q*L >= root)
+            require(64*p*k <= a*d*L and 1 << (L//16) <= q)
+            require((1 << (L//16))*L <= root)
+            require(2*k*r >= d and r.bit_length()-1 >= L//4)
+            require(a <= 512*k*root)
+            modes.add(a*d >= p)
+    require(len(modes)==2)
+    print('Window charge minima:', cases, 'and both lookahead regimes pass.')
+
+
+def fixed_inner_tests():
+    """Integer comparisons for tuning, relevant inputs and the OR windows."""
+    for p in range(1, 81):
+        for t in range(1, p+1):
+            r = divup(p,t)
+            for q in range(1,t+1):
+                require(divup(t,q)*r >= divup(p,q))
+            a = t
+            require(a <= 2*divup(p,divup(p,a)) <= 2*a)
+    # If A=Q_1 and b=Q_p then b<=A<=p*b. Include A>p.
+    for p in range(1,81):
+        for b in [1, 2, 7, 30, 97]:
+            for A in range(b,p*b+1):
+                x = divup(A,b)
+                t = divup(p,x)
+                r = divup(p,t)
+                require(1 <= r <= x <= min(A,p))
+                require(t*A <= 2*p*b and 2*r >= x)
+    # Actual truth tables of the small address branch.
+    for n in range(5, 14):
+        l = (n-1).bit_length()
+        def address(x):
+            i = x % (1 << l)
+            return (x >> (l+(i if i < n-l else 1))) & 1
+        for j in range(n):
+            require(any(address(x) != address(x^(1 << j)) for x in range(1 << n)))
+    windows = 0
+    for e in [30,31,41,56,64,80,128,255]:
+        for p in [1 << e, (1 << e)+1, (1 << (e+1))-1]:
+            d = (rootup(p)-1).bit_length()
+            h = 1 << d
+            lam = 1 << (d//2)
+            bottom = max(192*d,lam)
+            require(lam**64 >= h**28 >= 256*p*(4*p)**2)
+            require(3*(64*lam+1)+4*p*(128*lam+1) <= 2048*p*bottom)
+            ts = {bottom, h, p}
+            for m in [1,2,3,h-1,h,p-1,p,p+1,2*p,p*p,1 << (4*e+17)]:
+                u = min(p,m)
+                t = rootup(divup(p*p,u))
+                require((t-1)**2*u < p*p <= t*t*u)
+                r = divup(p,t)
+                require(bottom <= t <= p and u <= 4*r*r <= 16*u)
+                w = 1+isqrt(m*t//p)//64
+                require((64*(w-1))**2*p <= m*t < (64*w)**2*p)
+                require(144*(p-1)**2*w*w*p < m*h**12)
+                windows += 1
+                ts.add(t)
+            for t in ts:
+                n = t+((p-2)*t+1)*h**12
+                l = (n-1).bit_length()
+                require(n <= h**16 and l <= 16*d <= t and n-l >= 2)
+                for q in [1,2,3,64*lam+1,64*lam+2,t-1,t,t+1,p]:
+                    budget = max(divup(2048*p*t,q),4*p)
+                    require(3+p*divup(t,q) <= budget)
+                    require(3+divup(l,q) <= budget)
+                    require(q >= 64*lam+2 or 3+4*p*divup(64*lam,q) <= budget)
+            if e >= 56:
+                b = ((2*p)**16-1).bit_length()
+                k = 16*b
+                s = isqrt(p//(4*k))
+                require(4*k*s*s <= p < 4*k*(s+1)**2)
+                require(s >= max(1024,bottom) and 16*s*(2*s)**12 <= 1 << b)
+                require(4*k*s <= divup(p,s) <= 16*k*s)
+    print('Relevant selectors, compact tables and sparse OR windows:', windows, 'OR cases.')
+
+
+def phase_series_tests():
+    """Binomial moments via falling factorials, with the actual M."""
+    from math import factorial, comb
+    n = 10
+    def conv(a,b):
+        return [sum(a[j]*b[k-j] for j in range(k+1)) for k in range(n+1)]
+    stirling = [[0]*(n+1) for _ in range(n+1)]
+    stirling[0][0] = 1
+    for i in range(1,n+1):
+        for j in range(1,i+1):
+            stirling[i][j] = j*stirling[i-1][j]+stirling[i-1][j-1]
+    for q in (1,2,3,8,32):
+        M = (1 << 28)*q
+        falling = [1]
+        for j in range(n):
+            falling.append(falling[-1]*(M-j))
+        # With v=i*z the probe response is (1+v+v^2)^q exp(-q*v).
+        c = [F((-q)**k,factorial(k)) for k in range(n+1)]
+        for _ in range(q):
+            c = conv(c, [1,1,1]+[0]*(n-2))
+        require(c[:2] == [1,0])
+        for k in range(1,n+1):
+            moment = [F(0)]*(k+1)
+            for j in range(k+1):
+                for l in range(j+1):
+                    moment[k-j+l] += F(comb(k,j)*(-1)**j*stirling[j][l]*falling[l], M**j)
+            require(sum(moment) == 0 and moment[0] == 0)
+            norm = sum(2**j*abs(x) for j,x in enumerate(moment))
+            require(abs(c[k])*norm*4**k <= 1)
+    print('Centered probe: finite moment and coefficient bounds pass.')
+
+
 def main():
     matrix_tests()
     chain_tests()
@@ -634,6 +768,9 @@ def main():
     or_refinement_tests()
     balanced_product_tests()
     prefix_certificate_tests()
+    deterministic_window_tests()
+    fixed_inner_tests()
+    phase_series_tests()
     print('PASS. Finite verification only. Universal bounds use the proofs in main.tex.')
 
 
